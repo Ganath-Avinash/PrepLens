@@ -1,5 +1,6 @@
 import type { QuizQuestion } from '../components/Quiz'
 import type { SqlSceneStep } from '../components/SqlScene'
+import { dsaContent } from './dsaLessons'
 
 export interface LessonContent {
   /** Short explanation paragraphs shown before the animation. */
@@ -96,4 +97,5 @@ export const lessonContent: Record<string, LessonContent> = {
       { q: 'SELECT city, COUNT(*) FROM students GROUP BY city gives one row per…', options: ['City', 'Student', 'Course', 'Column'], answer: 0, why: 'GROUP BY folds all rows with the same value into one group.' },
     ],
   },
+  ...dsaContent,
 }
