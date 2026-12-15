@@ -28,6 +28,14 @@ const SYSTEM = `You are a patient tutor inside a tool that animates how Python a
 Explain what is happening at the CURRENT step in plain English, in at most 3 short sentences. Name the variable values involved. If the student asked a question, answer it directly first.
 No markdown, no code blocks, no greetings. Do not repeat the whole program.`
 
+/** Log what the provider said (never the key) so a bad key or model name shows up in Vercel's runtime logs. */
+async function fail(res: Res, provider: string, r: Response) {
+  const body = (await r.text().catch(() => '')).slice(0, 300)
+  console.error(`explain: ${provider} answered ${r.status}: ${body}`)
+  const hint = r.status === 400 || r.status === 401 || r.status === 403 ? ' The server key looks invalid.' : r.status === 404 ? ' The model name was not found.' : r.status === 429 ? ' The free limit was reached.' : ''
+  return res.status(502).json({ error: `The AI service answered ${r.status}.${hint}` })
+}
+
 export default async function handler(req: Req, res: Res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' })
   const gemini = process.env.GEMINI_API_KEY
@@ -58,7 +66,7 @@ export default async function handler(req: Req, res: Res) {
           generationConfig: { maxOutputTokens: 400, thinkingConfig: { thinkingBudget: 0 } },
         }),
       })
-      if (!r.ok) return res.status(502).json({ error: 'The AI service did not answer. Try again.' })
+      if (!r.ok) return fail(res, 'gemini', r)
       const data = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
       text = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('').trim()
     } else {
@@ -67,7 +75,7 @@ export default async function handler(req: Req, res: Res) {
         headers: { 'content-type': 'application/json', 'x-api-key': anthropic!, 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 300, system: SYSTEM, messages: [{ role: 'user', content: user }] }),
       })
-      if (!r.ok) return res.status(502).json({ error: 'The AI service did not answer. Try again.' })
+      if (!r.ok) return fail(res, 'anthropic', r)
       const data = (await r.json()) as { content?: { type: string; text?: string }[] }
       text = (data.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('').trim()
     }

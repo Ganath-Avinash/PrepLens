@@ -10,6 +10,7 @@ import { CodeLines } from '../../../components/CodeLines'
 import { ArrayView } from '../../../components/ArrayView'
 import { ShareButton } from '../../../components/ShareButton'
 import { decodeCode } from '../../../lib/share'
+import { AskAI } from '../../../components/AskAI'
 import { ReadAloud } from '../../../components/ReadAloud'
 import { StructureView } from '../../../components/StructureView'
 import { FramesPanel, ObjectsPanel, OutputPanel } from '../../../components/TracePanels'
@@ -195,6 +196,7 @@ export default function DsaPlayground() {
               <FramesPanel step={step} prev={prev} />
               <ObjectsPanel step={step} />
               <OutputPanel step={step} />
+              <AskAI kind="python" code={trace.code} context={`Line ${step.line}. ${say}`} stepKey={player.index} />
             </>
           ) : (
             <div className="grid place-items-center rounded-2xl border border-dashed border-line px-6 py-16 text-center">
