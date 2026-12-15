@@ -15,6 +15,7 @@
 import type { Database } from 'sql.js'
 import type { SqlCell, SqlRun, SqlStage, SqlStageName, SqlTable } from '../../types/trace'
 import { SCHEMA } from './seed'
+import { unique, valueIds } from './ids'
 
 /* ---------------- helpers ---------------- */
 
@@ -174,6 +175,31 @@ function projection(refs: Ref[] | null, upTo: number): string {
     .join(', ')
 }
 
+/** Runs a query whose last column is __rk and splits that column off as the row ids. */
+function queryIds(db: Database, sql: string): { table: SqlTable; ids: string[] } {
+  const t = query(db, sql)
+  const at = t.columns.length - 1
+  return {
+    table: { columns: t.columns.slice(0, at), rows: t.rows.map((r) => r.slice(0, at)) },
+    ids: unique(t.rows.map((r) => String(r[at]))),
+  }
+}
+
+/** Splits "a, f(b, c), d" at its top-level commas. */
+function splitTop(s: string): string[] {
+  const m = mask(s)
+  const out: string[] = []
+  let at = 0
+  for (let i = 0; i < m.length; i++) {
+    if (m[i] === ',') {
+      out.push(s.slice(at, i).trim())
+      at = i + 1
+    }
+  }
+  out.push(s.slice(at).trim())
+  return out.filter(Boolean)
+}
+
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 /** Rows of `a` that have no matching row in `b` (compared by value, duplicates counted). */
@@ -323,14 +349,41 @@ function plainSelectRun(db: Database, q: string): SqlRun {
   const fullFrom = fromSql(joins.length)
   const fullProj = projection(refs, joins.length)
 
+  // Row ids for the animation: the rowid of each table in FROM, joined with ':'.
+  const rkFor = (k: number) =>
+    refs ? `'r' || ${refs.slice(0, k + 1).map((r) => `COALESCE("${r.alias}".rowid, '-')`).join(` || ':' || `)}` : null
+  let rkOk = !!refs
+  if (rkOk) {
+    try {
+      query(db, `SELECT ${rkFor(joins.length)} FROM ${fullFrom} LIMIT 1`)
+    } catch {
+      rkOk = false // a view or subquery has no rowid
+    }
+  }
+  const rk = (k: number) => (rkOk ? rkFor(k) : null)
+  const rkAll = rk(joins.length)
+
+  /** Runs SELECT <cols> <rest>, plus the id expression when there is one. */
+  const withIds = (cols: string, idExpr: string | null, rest: string): { table: SqlTable; ids?: string[] } => {
+    if (idExpr) {
+      try {
+        return queryIds(db, `SELECT ${cols}, ${idExpr} AS __rk ${rest}`)
+      } catch {
+        /* fall back to the plain query below */
+      }
+    }
+    return { table: query(db, `SELECT ${cols} ${rest}`) }
+  }
+
   // FROM, then one stage per JOIN
   let prevRows = 0
-  const first = query(db, `SELECT ${projection(refs, 0)} FROM ${base}`)
+  const first = withIds(projection(refs, 0), rk(0), `FROM ${base}`)
   const baseName = base.startsWith('(') ? 'the subquery result' : base.split(/\s+/)[0]
-  add('FROM', `FROM ${base}`, first, `Start with every row of ${baseName}: ${plural(first.rows.length, 'row')}.`)
-  prevRows = first.rows.length
+  add('FROM', `FROM ${base}`, first.table, `Start with every row of ${baseName}: ${plural(first.table.rows.length, 'row')}.`, { ids: first.ids })
+  prevRows = first.table.rows.length
+  let prevIds = first.ids
   joins.forEach((j, i) => {
-    const t = query(db, `SELECT ${projection(refs, i + 1)} FROM ${fromSql(i + 1)}`)
+    const { table: t, ids } = withIds(projection(refs, i + 1), rk(i + 1), `FROM ${fromSql(i + 1)}`)
     const n = t.rows.length
     const note =
       n > prevRows
@@ -338,51 +391,116 @@ function plainSelectRun(db: Database, q: string): SqlRun {
         : n < prevRows
           ? 'Rows with no match were dropped.'
           : 'Every row kept exactly one match.'
-    add('JOIN', j, t, `${j.split(/\s+on\s+/i)[0].trim()}: now ${plural(n, 'row')} (was ${prevRows}). ${note}`)
+    add('JOIN', j, t, `${j.split(/\s+on\s+/i)[0].trim()}: now ${plural(n, 'row')} (was ${prevRows}). ${note}`, { ids })
     prevRows = n
+    prevIds = ids
   })
   let source = `FROM ${fullFrom}`
 
   // WHERE: show the rows going in, flag the ones that fail
   if (where) {
-    const t = query(db, `SELECT ${fullProj}, CASE WHEN (${where}) THEN 1 ELSE 0 END AS __keep ${source}`)
+    const { table: t, ids } = withIds(`${fullProj}, CASE WHEN (${where}) THEN 1 ELSE 0 END AS __keep`, rkAll, source)
     const keepAt = t.columns.length - 1
     const input: SqlTable = { columns: t.columns.slice(0, keepAt), rows: t.rows.map((r) => r.slice(0, keepAt)) }
     const dropped = t.rows.flatMap((r, i) => (r[keepAt] ? [] : [i]))
     const result: SqlTable = { columns: input.columns, rows: input.rows.filter((_, i) => !dropped.includes(i)) }
-    add('WHERE', `WHERE ${where}`, result, `${result.rows.length} of ${plural(input.rows.length, 'row')} passed. ${plural(dropped.length, 'row')} dropped.`, { input, dropped })
+    const keptIds = ids?.filter((_, i) => !dropped.includes(i))
+    add('WHERE', `WHERE ${where}`, result, `${result.rows.length} of ${plural(input.rows.length, 'row')} passed. ${plural(dropped.length, 'row')} dropped.`, {
+      input,
+      dropped,
+      inputIds: ids,
+      ids: keptIds,
+    })
     prevRows = result.rows.length
+    prevIds = keptIds
     source += ` WHERE ${where}`
   }
 
+  // Group ids: 'g' plus the group's values, so the same group keeps its id in every later stage.
+  const groupParts = group ? splitTop(group) : []
+  const gk =
+    group && !groupParts.some((g) => /^\d+$/.test(g.trim()))
+      ? `'g' || ${groupParts.map((g) => `COALESCE(CAST((${g}) AS TEXT), '∅')`).join(` || '|' || `)}`
+      : null
+  let groupOf: Record<string, string> | undefined
+
   // GROUP BY and HAVING
   if (group) {
-    const t = query(db, `SELECT ${group}, COUNT(*) AS rows_in_group ${source} GROUP BY ${group}`)
-    add('GROUP BY', `GROUP BY ${group}`, t, `${plural(prevRows, 'row')} folded into ${plural(t.rows.length, 'group')} by ${group}. rows_in_group counts the rows in each group.`)
+    const { table: t, ids } = withIds(`${group}, COUNT(*) AS rows_in_group`, gk, `${source} GROUP BY ${group}`)
+    if (gk && rkAll) {
+      try {
+        groupOf = Object.fromEntries(query(db, `SELECT ${rkAll}, ${gk} ${source}`).rows.map((r) => [String(r[0]), String(r[1])]))
+      } catch {
+        groupOf = undefined
+      }
+    }
+    add('GROUP BY', `GROUP BY ${group}`, t, `${plural(prevRows, 'row')} folded into ${plural(t.rows.length, 'group')} by ${group}. rows_in_group counts the rows in each group.`, {
+      ids,
+      groupOf,
+    })
     prevRows = t.rows.length
+    prevIds = ids
     if (having) {
-      const h = query(db, `SELECT ${group}, COUNT(*) AS rows_in_group, CASE WHEN (${having}) THEN 1 ELSE 0 END AS __keep ${source} GROUP BY ${group}`)
+      const { table: h, ids: hIds } = withIds(`${group}, COUNT(*) AS rows_in_group, CASE WHEN (${having}) THEN 1 ELSE 0 END AS __keep`, gk, `${source} GROUP BY ${group}`)
       const keepAt = h.columns.length - 1
       const input: SqlTable = { columns: h.columns.slice(0, keepAt), rows: h.rows.map((r) => r.slice(0, keepAt)) }
       const dropped = h.rows.flatMap((r, i) => (r[keepAt] ? [] : [i]))
       const result: SqlTable = { columns: input.columns, rows: input.rows.filter((_, i) => !dropped.includes(i)) }
-      add('HAVING', `HAVING ${having}`, result, `${result.rows.length} of ${plural(input.rows.length, 'group')} passed. HAVING filters groups, WHERE filters rows.`, { input, dropped })
+      add('HAVING', `HAVING ${having}`, result, `${result.rows.length} of ${plural(input.rows.length, 'group')} passed. HAVING filters groups, WHERE filters rows.`, {
+        input,
+        dropped,
+        inputIds: hIds,
+        ids: hIds?.filter((_, i) => !dropped.includes(i)),
+        groupOf,
+      })
     }
   }
 
   // SELECT, ORDER BY, LIMIT
   const tail = `${group ? ` GROUP BY ${group}` : ''}${group && having ? ` HAVING ${having}` : ''}`
   const selectSql = `SELECT ${sel} ${source}${tail}`
-  const selected = query(db, selectSql)
   const ownSel = subqueries(sel).reduce((t, x) => t.replace(x.inner, ''), sel) // ignore aggregates inside subqueries
-  const aggregate = !group && /\b(count|sum|avg|min|max)\s*\(/i.test(ownSel)
-  add('SELECT', `SELECT ${sel}`, selected, aggregate ? 'The aggregate folds all the rows into one result row.' : `Only now are the columns picked: ${sel}.`)
+  const aggregate = !group && /\b(count|sum|avg|min|max|group_concat|string_agg|total)\s*\(/i.test(ownSel.replace(/\bover\s*\([^)]*\)/gi, '')) && !/\bover\b/i.test(ownSel)
+  const distinct = /^distinct\b/i.test(sel.trim())
+
+  // How rows are identified after SELECT: by group, as one aggregate row, by value (DISTINCT), or by row.
+  if (!group && rkAll && prevIds) {
+    if (aggregate) groupOf = Object.fromEntries(prevIds.map((id) => [id, 'agg']))
+    else if (distinct) {
+      try {
+        const plain = sel.trim().replace(/^distinct\s+/i, '')
+        const t = queryIds(db, `SELECT ${plain}, ${rkAll} AS __rk ${source}`)
+        groupOf = Object.fromEntries(t.ids.map((id, i) => [id, `v${JSON.stringify(t.table.rows[i])}`]))
+      } catch {
+        groupOf = undefined
+      }
+    }
+  }
+  const selected = (suffix: string): { table: SqlTable; ids?: string[] } => {
+    if (group) return withIds(sel, gk, `${source}${tail}${suffix}`)
+    if (aggregate) {
+      const table = query(db, `${selectSql}${suffix}`)
+      return { table, ids: table.rows.length === 1 ? ['agg'] : undefined }
+    }
+    if (distinct) {
+      const table = query(db, `${selectSql}${suffix}`)
+      return { table, ids: valueIds(table.rows) }
+    }
+    return withIds(sel, rkAll, `${source}${suffix}`)
+  }
+
+  const picked = selected('')
+  add('SELECT', `SELECT ${sel}`, picked.table, aggregate ? 'The aggregate folds all the rows into one result row.' : distinct ? `Only now are the columns picked, and DISTINCT folds repeated rows into one: ${plural(picked.table.rows.length, 'row')} left.` : `Only now are the columns picked: ${sel}.`, {
+    ids: picked.ids,
+    groupOf,
+  })
   if (order) {
-    add('ORDER BY', `ORDER BY ${order}`, query(db, `${selectSql} ORDER BY ${order}`), `Sort the rows by ${order}.`)
+    const sorted = selected(` ORDER BY ${order}`)
+    add('ORDER BY', `ORDER BY ${order}`, sorted.table, `Sort the rows by ${order}.`, { ids: sorted.ids, groupOf })
   }
   if (limit) {
-    const lim = query(db, `${selectSql}${order ? ` ORDER BY ${order}` : ''} LIMIT ${limit}`)
-    add('LIMIT', `LIMIT ${limit}`, lim, `Keep only the first ${plural(lim.rows.length, 'row')}.`)
+    const lim = selected(`${order ? ` ORDER BY ${order}` : ''} LIMIT ${limit}`)
+    add('LIMIT', `LIMIT ${limit}`, lim.table, `Keep only the first ${plural(lim.table.rows.length, 'row')}.`, { ids: lim.ids, groupOf })
   }
   return { query: q, stages }
 }
@@ -450,22 +568,31 @@ function crudRun(db: Database, q: string, kind: 'insert' | 'update' | 'delete'):
         : /delete\s+from\s+"?(\w+)"?/i.exec(q)
   if (!target) throw new Error('syntax error: could not find the table name')
   const table = target[1]
-  const before = query(db, `SELECT * FROM "${table}"`)
+  const snapshot = (): { table: SqlTable; ids?: string[] } => {
+    try {
+      return queryIds(db, `SELECT *, 'r' || rowid AS __rk FROM "${table}"`)
+    } catch {
+      return { table: query(db, `SELECT * FROM "${table}"`) }
+    }
+  }
+  const { table: before, ids: beforeIds } = snapshot()
   db.run(q)
   const changed = db.getRowsModified()
-  const after = query(db, `SELECT * FROM "${table}"`)
+  const { table: after, ids: afterIds } = snapshot()
   const name = kind.toUpperCase() as 'INSERT' | 'UPDATE' | 'DELETE'
 
   const stages: SqlStage[] = [
-    { name: 'BEFORE', clause: `${table} before`, result: before, explanation: `The ${table} table before the change: ${plural(before.rows.length, 'row')}.` },
+    { name: 'BEFORE', clause: `${table} before`, result: before, explanation: `The ${table} table before the change: ${plural(before.rows.length, 'row')}.`, ids: beforeIds },
   ]
   if (kind === 'delete') {
     stages.push({
       name,
       clause: q,
       input: before,
+      inputIds: beforeIds,
       dropped: unmatched(before, after),
       result: after,
+      ids: afterIds,
       explanation: `${plural(changed, 'row')} deleted. ${plural(after.rows.length, 'row')} remain. Without a WHERE, DELETE removes every row.`,
     })
   } else {
@@ -473,6 +600,7 @@ function crudRun(db: Database, q: string, kind: 'insert' | 'update' | 'delete'):
       name,
       clause: q,
       result: after,
+      ids: afterIds,
       added: unmatched(after, before),
       explanation:
         kind === 'insert'

@@ -73,7 +73,7 @@ Built for the **iQOO hackathon (December 2026)**.
 | --- | --- |
 | **Python playground** | Paste any program, press Visualize, then step forward, back or scrub. Every step shows the call stack, local variables, objects and printed output. Click a line to jump to the step that runs it. |
 | **Lists, linked lists and trees, drawn** | Lists are shown as boxes with `lo`, `mid`, `hi`, `i`, `j` tagged on the item they point at. Linked lists and binary trees are drawn from the program's objects as it runs. |
-| **SQL playground** | Run queries on a sample school database and watch each clause work: `FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `ORDER BY`, subqueries, `UNION`, `WITH`, and `INSERT` / `UPDATE` / `DELETE` as before-and-after. |
+| **SQL playground** | Run queries on a sample school database and watch each clause work: `FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `ORDER BY`, subqueries, `UNION`, `WITH`, and `INSERT` / `UPDATE` / `DELETE` as before-and-after. Rows are animated between stages: dropped rows are struck out and collapse, grouped rows slide into their group, and `ORDER BY` reorders them in place. |
 | **Plain-English explanations** | Every step has a sentence saying what just happened. Turn on **Read aloud** to hear it, at a natural or slow pace. |
 | **Predict mode** | Click the line you think runs next. You are told right or wrong, then the program moves on. |
 | **AI tutor (optional)** | "Explain this step" answers in its own words and takes a typed question. Switches off cleanly when no key is configured. |
