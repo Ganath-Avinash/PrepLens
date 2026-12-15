@@ -15,6 +15,7 @@ import { PlayerBar } from '../../../engine/player/PlayerBar'
 import { usePlayer } from '../../../engine/player/usePlayer'
 import { narrate } from '../../../engine/python/narrate'
 import { onStatus, preloadPython, runPython } from '../../../engine/python/client'
+import { recordRun } from '../../../progress/store'
 import type { EngineStatus } from '../../../engine/python/client'
 import { pyExamples } from '../../../data/pyExamples'
 import { lessonBySlug } from '../../../data/lessons'
@@ -55,6 +56,7 @@ export default function DsaPlayground() {
     try {
       const t = await runPython(code)
       setTrace(t)
+      recordRun('python')
       player.reset()
       if (t.error && !t.steps.length) setProblem(`${t.error.type}${t.error.line ? ` on line ${t.error.line}` : ''}: ${t.error.message}`)
     } catch (e) {

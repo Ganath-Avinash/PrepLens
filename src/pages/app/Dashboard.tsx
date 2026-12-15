@@ -5,7 +5,8 @@ import { PageHeader } from './AppShell'
 import { btn } from '../../components/ui'
 import { lessons } from '../../data/lessons'
 import { useAuth } from '../../lib/auth'
-import { getCompleted } from '../../lib/progress'
+import { useProgress } from '../../progress/useProgress'
+import { RecentActivity, StreakCard, TrackProgress } from '../../progress/widgets'
 
 function greeting() {
   const h = new Date().getHours()
@@ -17,7 +18,12 @@ function greeting() {
 export default function Dashboard() {
   const { user } = useAuth()
   if (!user) return null
-  const done = new Set(getCompleted(user.id))
+  return <DashboardFor user={user} />
+}
+
+function DashboardFor({ user }: { user: NonNullable<ReturnType<typeof useAuth>['user']> }) {
+  const progress = useProgress(user.id)
+  const done = progress.completed
 
   // Suggest the first unfinished lesson in the learner's chosen track.
   const ordered =
@@ -79,6 +85,15 @@ export default function Dashboard() {
             ))}
           </ul>
         </section>
+
+        {/* Streak, per-track progress, recent activity */}
+        <div className="grid gap-6 md:grid-cols-2 xl:col-span-2 xl:grid-cols-3">
+          <StreakCard p={progress} />
+          <TrackProgress p={progress} />
+          <div className="md:col-span-2 xl:col-span-1">
+            <RecentActivity p={progress} limit={5} />
+          </div>
+        </div>
 
         {/* Tools */}
         <section aria-labelledby="tools" className="xl:col-span-2">
