@@ -184,8 +184,8 @@ function Feature({ icon, title, children }: { icon: ReactNode; title: string; ch
 
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      <div className="glass-nav mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-2xl pl-4 pr-2.5">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           <a href="/#how" className={btn.ghost}>How it works</a>
@@ -210,9 +210,9 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
 function SiteFooter() {
   return (
     <footer className="border-t border-line">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-ink-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 px-5 py-8 text-sm text-ink-2">
         <Logo />
-        <p>Built for the iQOO hackathon, 2026.</p>
+        <p className="text-center">Built by Ganath Avinash G R and Mithra H.<br />&copy; 2026 YourPrepBuddy. All rights reserved.</p>
         <nav aria-label="Footer" className="flex gap-5">
           <Link to="/app/dsa/playground" className="hover:text-ink">Python visualizer</Link>
           <Link to="/app/dbms/playground" className="hover:text-ink">SQL visualizer</Link>

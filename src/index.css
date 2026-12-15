@@ -30,6 +30,8 @@
   --code-bg: #152238;
   --code-ink: #dbe3f0;
   --code-dim: #8c99b2;
+  --nav-bg: rgba(255, 255, 255, 0.5);
+  --nav-border: rgba(255, 255, 255, 0.75);
   --sky-fallback: #dce5f9;
   --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 12px 32px -14px rgba(30, 50, 110, 0.28);
   --pullcord-ink: rgba(21, 34, 56, 0.5);
@@ -54,6 +56,8 @@
   --code-bg: #0a1220;
   --code-ink: #dbe3f0;
   --code-dim: #8794ad;
+  --nav-bg: rgba(16, 24, 56, 0.42);
+  --nav-border: rgba(255, 255, 255, 0.18);
   --sky-fallback: #33406e;
   --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 16px 40px -16px rgba(0, 0, 0, 0.55);
   --pullcord-ink: rgba(255, 255, 255, 0.45);
@@ -137,8 +141,8 @@ body {
 
 /* Glass: every panel blurs the sky behind it, which is what keeps text readable on a moving background. */
 .bg-surface {
-  -webkit-backdrop-filter: blur(18px) saturate(1.35);
-  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
 }
 .bg-surface.rounded-2xl,
 .bg-surface.rounded-xl {
@@ -158,4 +162,13 @@ body {
 .theme-cord { --pullcord-top: 0px; --pullcord-right: 4.5rem; --pullcord-z: 45; }
 @media (min-width: 640px) {
   .theme-cord { --pullcord-right: 1rem; }
+}
+
+/* Floating navigation bar: a thin pane of frosted glass with a bright top edge. */
+.glass-nav {
+  background: var(--nav-bg);
+  border: 1px solid var(--nav-border);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 10px 30px -12px rgba(8, 14, 40, 0.45);
 }

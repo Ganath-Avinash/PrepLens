@@ -156,7 +156,8 @@ const SWIRL = 28
 const DIRECTION = 0
 const GRAIN = 8
 const FLOW_SPEED_RATE = 1.2
-const MAX_WIDTH = 960 // render width cap: the gradient is soft, so this is invisible and keeps the GPU cool
+const MAX_WIDTH = 480 // render width cap: the gradient is soft, so this is invisible and keeps the GPU cool
+const FRAME_MS = 33 // the sky only needs ~30 fps; the page itself still scrolls and animates at the display rate
 
 type Props = { palette?: SkyPalette; className?: string; style?: CSSProperties; speed?: number; paused?: boolean }
 
@@ -312,6 +313,10 @@ export default function SkyGradient({ palette = NIGHT, className, style, speed =
       frame = 0
       if (!active()) {
         last = 0
+        return
+      }
+      if (last && now - last < FRAME_MS) {
+        frame = requestAnimationFrame(tick)
         return
       }
       if (last) t += Math.min(0.05, (now - last) / 1000) * (Math.min(100, Math.max(0, controlsRef.current.speed)) / 100) * FLOW_SPEED_RATE
