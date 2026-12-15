@@ -88,12 +88,19 @@ export default async function handler(req: Req, res: Res) {
         })
       let r = await call(process.env.LLM_MODEL ?? 'llama-3.3-70b-versatile')
       if ((r.status === 404 || r.status === 400) && !process.env.LLM_MODEL) {
-        // The default name may be retired: ask the provider what it offers and use a chat model from the list.
+        // The default name may be retired: ask the provider what it offers and try its chat models in order of preference.
         const list = await fetch(`${base}/models`, { headers: { authorization: `Bearer ${llmKey}` }, signal: AbortSignal.timeout(6000) }).catch(() => null)
         const ids = list?.ok ? (((await list.json()) as { data?: { id: string }[] }).data ?? []).map((m) => m.id) : []
-        const chat = ids.filter((id) => !/whisper|guard|tts|embed|vision|image|audio|moderation|prompt/i.test(id))
-        const pick = chat.find((id) => /llama.*(70b|instant|8b)/i.test(id)) ?? chat.find((id) => /grok/i.test(id)) ?? chat[0]
-        if (pick) r = await call(pick)
+        const chat = ids.filter((id) => !/whisper|guard|tts|orpheus|playai|allam|embed|vision|image|audio|moderation|prompt|safeguard|transcribe/i.test(id))
+        const rank = (id: string) => {
+          const order = [/llama.*(8b|instant)/i, /gpt-oss-20b/i, /llama/i, /qwen/i, /gemma/i, /kimi/i, /deepseek/i, /grok/i, /gpt-oss/i]
+          const i = order.findIndex((re) => re.test(id))
+          return i === -1 ? order.length : i
+        }
+        for (const id of [...chat].sort((x, y) => rank(x) - rank(y)).slice(0, 4)) {
+          r = await call(id)
+          if (r.ok || ![400, 404, 429, 503].includes(r.status)) break // terms-not-accepted or gone models answer 400/404: try the next
+        }
       }
       if (!r.ok) return fail(res, new URL(base).hostname, r)
       const data = (await r.json()) as { choices?: { message?: { content?: string } }[] }
