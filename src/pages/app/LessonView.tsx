@@ -17,6 +17,7 @@ import { lessonBySlug, lessons } from '../../data/lessons'
 import { useAuth } from '../../lib/auth'
 import { getCompleted, setCompleted } from '../../lib/progress'
 import { recordQuiz } from '../../progress/store'
+import { recordLessonAnswer } from '../../progress/revision'
 import NotFound from '../NotFound'
 
 export default function LessonView() {
@@ -119,9 +120,12 @@ export default function LessonView() {
       </section>
 
       <section className="mt-10 rounded-2xl border border-line bg-surface p-5">
-        <h2 className="mb-4 text-xl font-semibold">Check your understanding</h2>
+        <h2 className="text-xl font-semibold">Check your understanding</h2>
+        <p className="mb-4 mt-1 text-sm text-ink-3">
+          Questions you miss come back on the <Link to="/app/revision" className="text-trace hover:underline">Revision</Link> page after 1, 3 and 7 days.
+        </p>
         {content.quiz ? (
-          <Quiz key={lesson.slug} questions={content.quiz} onComplete={(score) => {
+          <Quiz key={lesson.slug} questions={content.quiz} onAnswer={(i, correct) => recordLessonAnswer(user.id, lesson.slug, i, content.quiz![i], correct)} onComplete={(score) => {
             recordQuiz(user.id, lesson.slug, score, content.quiz!.length)
             if (score === content.quiz!.length && !done) toggleDone()
           }} />

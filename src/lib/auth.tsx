@@ -31,7 +31,7 @@ const USERS_KEY = 'ypb-users'
 const SESSION_KEY = 'ypb-session'
 const GUEST_ID = 'guest'
 // Progress keys written by src/progress/store.ts, repeated here so auth stays free of lesson data.
-const progressKeys = (id: string) => [`ypb-stats-${id}`, `ypb-progress-${id}`]
+const progressKeys = (id: string) => [`ypb-stats-${id}`, `ypb-progress-${id}`, `ypb-review-${id}`, `ypb-saved-${id}`]
 const PROGRESS_EVENT = 'ypb-progress-change'
 
 const guestUser: User = {
