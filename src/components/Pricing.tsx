@@ -33,7 +33,7 @@ export function Pricing() {
     <section id="plans" className="scroll-mt-20 border-b border-line">
       <div className="mx-auto max-w-6xl px-5 py-20">
         <div className="max-w-2xl">
-          <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Pick how you want to practise.</h2>
+          <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Pick how you want to <span className="hl">practise.</span></h2>
           <p className="mt-4 text-lg leading-relaxed text-ink-2">
             Start as a guest, create a free account to keep your progress, or go Pro for a full year at a price
             that fits a student budget.
