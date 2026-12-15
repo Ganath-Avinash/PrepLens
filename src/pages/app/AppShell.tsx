@@ -141,7 +141,7 @@ export default function AppShell() {
       </aside>
 
       {/* Mobile top bar and drawer */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface px-4 lg:hidden">
+      <header className="glass-nav sticky top-0 z-30 flex h-14 items-center justify-between rounded-none border-x-0 border-t-0 px-4 lg:hidden">
         <Logo to="/app" />
         <button
           ref={menuButton}
