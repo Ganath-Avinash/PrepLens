@@ -138,10 +138,10 @@ export default function DsaPlayground() {
         )}
       </div>
 
-      <div className="grid flex-1 gap-4 px-5 py-5 sm:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid flex-1 items-start gap-4 px-5 py-5 sm:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         {/* Code: editable until you press Visualize, then a read-only view with the running line marked */}
-        <section aria-label="Code" className="flex min-w-0 flex-col gap-3 self-start">
-          <div className="overflow-hidden rounded-2xl border border-line">
+        <section aria-label="Code" className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto">
+          <div>
             <div className="flex items-center justify-between bg-code-bg px-4 py-2 text-[13px] text-code-dim">
               <span className="font-mono">main.py</span>
               {stepping ? (
@@ -153,7 +153,7 @@ export default function DsaPlayground() {
               )}
             </div>
             {stepping ? (
-              <CodeLines code={trace.code} activeLine={step?.line} onLineClick={onLine} className="min-h-[18rem]" />
+              <CodeLines code={trace.code} activeLine={step?.line} onLineClick={onLine} className="min-h-[11rem]" />
             ) : (
               <>
                 <CodeEditor ref={editor} value={code} onChange={setCode} language="python" onRun={visualize} label="Python code" />
@@ -161,9 +161,10 @@ export default function DsaPlayground() {
               </>
             )}
           </div>
-          {stepping && <PlayerBar player={player} />}
           {stepping && (
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col gap-3 p-3">
+              <PlayerBar player={player} />
+              <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 aria-pressed={predict}
@@ -173,15 +174,16 @@ export default function DsaPlayground() {
                 {predict ? 'Predict mode on' : 'Predict mode'}
               </button>
               <ReadAloud text={say} />
+              </div>
             </div>
           )}
           {stepping && predict && (
-            <p role="status" className="rounded-lg border border-line bg-paper-2 px-3 py-2 text-sm">
+            <p role="status" className="mx-3 mb-3 rounded-lg bg-paper-2 px-3 py-2 text-sm">
               {guess || 'Click the line you think runs next. The answer shows here and the program moves on.'}
             </p>
           )}
           {stepping && step && (
-            <p className="border-l-2 border-mark pl-3 text-[15px] leading-snug text-ink" aria-live="polite">
+            <p className="mx-3 mb-3 border-l-2 border-mark pl-3 text-[15px] leading-snug text-ink" aria-live="polite">
               {say}
             </p>
           )}
