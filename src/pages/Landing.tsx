@@ -24,7 +24,7 @@ export default function Landing() {
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-14 md:pt-20 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
             <div>
               <h1 className="max-w-[13ch] text-[2.75rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl">
-                Watch your code run, one line at a time.
+                Watch your <span className="hl">code</span> run, one line at a time.
               </h1>
               <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-ink-2">
                 Step through Python and SQL and see every variable, every function call and every row change.
@@ -50,7 +50,7 @@ export default function Landing() {
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
             <div>
               <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-                Stop running code in your head.
+                Stop running code in your <span className="hl">head.</span>
               </h2>
               <p className="mt-4 max-w-[44ch] text-lg leading-relaxed text-ink-2">
                 Most mistakes in exams and interviews come from guessing what a loop or a query does. YourPrepBuddy
@@ -77,7 +77,7 @@ export default function Landing() {
         {/* ---------- How it works ---------- */}
         <section id="how" className="scroll-mt-20 border-b border-line bg-surface">
           <div className="mx-auto max-w-6xl px-5 py-20">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">How it works</h2>
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">How it <span className="hl">works</span></h2>
             <ol className="mt-10 grid gap-10 md:grid-cols-3">
               {[
                 ['Paste your code', 'Bring a homework problem, an interview question, or start from one of the examples.'],
@@ -103,7 +103,7 @@ export default function Landing() {
           <div className="mx-auto max-w-6xl px-5 py-20">
             <div className="max-w-2xl">
               <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-                SQL runs in a different order than you write it.
+                SQL runs in a <span className="hl">different order</span> than you write it.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-ink-2">
                 You write SELECT first, but the database reads it nearly last. Click each clause to see the table at
@@ -121,7 +121,7 @@ export default function Landing() {
           <div className="mx-auto max-w-6xl px-5 py-20">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
-                <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Lessons to start with</h2>
+                <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Lessons to <span className="hl">start with</span></h2>
                 <p className="mt-4 text-lg leading-relaxed text-ink-2">
                   Each one is a short explanation, a program to step through, and a question to check you got it.
                 </p>
@@ -151,7 +151,7 @@ export default function Landing() {
         <section>
           <div className="mx-auto max-w-6xl px-5 py-24 text-center">
             <h2 className="mx-auto max-w-[20ch] text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
-              Your next exam has code on it. Practice by watching it run.
+              Your <span className="hl">next exam</span> has code on it. Practice by watching it run.
             </h2>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link to={user ? '/app' : '/signup'} className={`${btn.ink} ${btn.lg}`}>
