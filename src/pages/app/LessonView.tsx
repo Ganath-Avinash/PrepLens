@@ -8,6 +8,8 @@ import { Quiz } from '../../components/Quiz'
 import { SqlScene } from '../../components/SqlScene'
 import { CRUD_SEED, CRUD_STEPS, lessonContent } from '../../data/lessonContent'
 import { CodeLines } from '../../components/CodeLines'
+import { DsaScene } from '../../components/DsaScene'
+import { dsaScenes } from '../../data/dsaScenes'
 import { lessonBySlug, lessons } from '../../data/lessons'
 import { useAuth } from '../../lib/auth'
 import { getCompleted, setCompleted } from '../../lib/progress'
@@ -28,6 +30,7 @@ export default function LessonView() {
   const prev = lessons[idx - 1]
   const next = lessons[idx + 1]
   const content = lessonContent[lesson.slug] ?? {}
+  const scenes = dsaScenes[lesson.slug]
   const tool = lesson.track === 'python' ? '/app/dsa/playground' : '/app/dbms/playground'
 
   const toggleDone = () => {
@@ -58,10 +61,10 @@ export default function LessonView() {
         </div>
       )}
 
-      {content.scene && (
+      {(content.scene || scenes) && (
         <section className="mt-8" aria-labelledby="watch">
           <h2 id="watch" className="mb-3 text-xl font-semibold">Watch it</h2>
-          {content.scene === 'crud' ? <SqlScene seed={CRUD_SEED} steps={CRUD_STEPS} title="CRUD on a books table" /> : <BankScene />}
+          {scenes ? <DsaScene scenes={scenes} /> : content.scene === 'crud' ? <SqlScene seed={CRUD_SEED} steps={CRUD_STEPS} title="CRUD on a books table" /> : <BankScene />}
           {content.facts && (
             <dl className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
               {content.facts.map(([term, text]) => (

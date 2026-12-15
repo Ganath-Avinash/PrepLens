@@ -1,3 +1,5 @@
+import { dsaPyExamples } from './dsaLessons'
+
 export interface PyExample {
   id: string
   label: string
@@ -14,5 +16,6 @@ export const pyExamples: PyExample[] = [
   { id: 'bst', label: 'Binary search tree: insert', code: `class Node:\n    def __init__(self, key):\n        self.key = key\n        self.left = None\n        self.right = None\n\ndef insert(root, key):\n    if root is None:\n        return Node(key)\n    if key < root.key:\n        root.left = insert(root.left, key)\n    else:\n        root.right = insert(root.right, key)\n    return root\n\nroot = None\nfor k in [8, 3, 10, 1, 6]:\n    root = insert(root, k)\nprint(root.key)` },
   { id: 'dict', label: 'Count words with a dict', code: `counts = {}\nfor w in ['to', 'be', 'or', 'not', 'to', 'be']:\n    counts[w] = counts.get(w, 0) + 1\nprint(counts)` },
   { id: 'stack', label: 'Stack: balanced brackets', code: `def balanced(s):\n    stack = []\n    pairs = {')': '(', ']': '['}\n    for ch in s:\n        if ch in '([':\n            stack.append(ch)\n        elif not stack or stack.pop() != pairs[ch]:\n            return False\n    return not stack\n\nprint(balanced('([])'))` },
+  ...dsaPyExamples,
   { id: 'bug', label: 'A program that crashes', code: `nums = [4, 8, 15]\ntotal = 0\nfor i in range(4):\n    total += nums[i]\nprint(total)` },
 ]
