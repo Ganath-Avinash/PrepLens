@@ -11,7 +11,7 @@ A browser-based study tool that lets students step through Python and SQL and se
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white)
 
-[Live demo](#live-demo) · [Features](#features) · [Quick start](#quick-start) · [Architecture](#architecture) · [Roadmap](#roadmap)
+[Live demo](https://yourprepbuddy.vercel.app/) · [Features](#features) · [Quick start](#quick-start) · [Architecture](#architecture) · [Roadmap](#roadmap)
 
 </div>
 
@@ -48,7 +48,7 @@ Built for the **iQOO hackathon (December 2026)**.
 
 ## Live demo
 
-Deployed on Vercel: _add the URL here once the first deploy is live._
+Deployed on Vercel: **https://yourprepbuddy.vercel.app/**
 
 ## Quick start
 
