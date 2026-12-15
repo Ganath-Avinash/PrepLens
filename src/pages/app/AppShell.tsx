@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
-import { BookOpen, Bug, Code2, Database, LayoutDashboard, LibraryBig, LogOut, Menu, UserRound, X } from 'lucide-react'
+import { BookOpen, Briefcase, Bug, Code2, Database, LayoutDashboard, LibraryBig, LogOut, Menu, UserRound, X } from 'lucide-react'
 import { Logo } from '../../components/Brand'
 import { isGuest, useAuth } from '../../lib/auth'
 import { PageErrorBoundary, PageLoading } from '../../components/PageLoading'
@@ -14,6 +14,7 @@ const NAV_GROUPS: { label: string | null; items: { to: string; label: string; ic
     items: [
       { to: '/app/dbms/learn', label: 'Learn', icon: BookOpen },
       { to: '/app/dbms/playground', label: 'Playground', icon: Database },
+      { to: '/app/dbms/interview', label: 'SQL interview', icon: Briefcase },
     ],
   },
   {
@@ -145,7 +146,7 @@ export default function AppShell() {
       </aside>
 
       {/* Mobile top bar and drawer */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface px-4 lg:hidden">
+      <header className="glass-nav sticky top-0 z-30 flex h-14 items-center justify-between rounded-none border-x-0 border-t-0 px-4 lg:hidden">
         <Logo to="/app" />
         <button
           ref={menuButton}

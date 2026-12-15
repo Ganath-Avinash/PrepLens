@@ -5,11 +5,13 @@ import { freshDb } from '../engine/sql/db'
 import { runQuery } from '../engine/sql/stages'
 import { StageTable } from './StageTable'
 import { CodeLines } from './CodeLines'
-import type { SqlStage } from '../types/trace'
+import type { SqlStage, SqlStageName } from '../types/trace'
 
 export interface SqlSceneStep {
   sql: string
   say: string
+  /** Which stage of the statement to show: a stage name, or its position (negative counts from the end). Defaults to the last one. */
+  show?: SqlStageName | number
 }
 
 /**
@@ -26,7 +28,9 @@ export function SqlScene({ seed, steps, title }: { seed: string; steps: SqlScene
       const db = await freshDb(seed)
       const out = steps.map((s) => {
         const run = runQuery(db, s.sql)
-        return run.error ?? run.stages[run.stages.length - 1]
+        if (run.error) return run.error
+        const at = typeof s.show === 'number' ? run.stages.at(s.show) : s.show ? run.stages.find((st) => st.name === s.show) : undefined
+        return at ?? run.stages[run.stages.length - 1]
       })
       db.close()
       if (live) setResults(out)

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, Sparkles, Volume2, VolumeX } from 'lucide-react'
+import { ArrowUp, Volume2, VolumeX } from 'lucide-react'
+import { BuddyMark } from './BuddyMark'
 import { askAi } from '../lib/ai'
 import { SPEEDS, canSpeak, speak, stopSpeaking } from '../lib/speak'
 
@@ -81,9 +82,7 @@ export function AskAI({ kind, code, context, stepKey }: Props) {
   return (
     <section aria-label="Prep Buddy, your tutor" className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-trace text-trace-ink" aria-hidden="true">
-          <Sparkles className="size-[18px]" />
-        </span>
+        <BuddyMark className="size-9 shrink-0" />
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold leading-tight">Prep Buddy</h2>
           <p className="truncate text-[13px] text-ink-3">Ask about the step you are on</p>
