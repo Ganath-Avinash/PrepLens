@@ -84,9 +84,10 @@ export default async function handler(req: Req, res: Res) {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: `Bearer ${llmKey}` },
           signal: AbortSignal.timeout(12000),
-          body: JSON.stringify({ model, max_tokens: 300, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] }),
+          body: JSON.stringify({ model, max_tokens: 800, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] }),
         })
-      let r = await call(process.env.LLM_MODEL ?? 'llama-3.3-70b-versatile')
+      let chosen = process.env.LLM_MODEL ?? 'llama-3.3-70b-versatile'
+      let r = await call(chosen)
       if ((r.status === 404 || r.status === 400) && !process.env.LLM_MODEL) {
         // The default name may be retired: ask the provider what it offers and try its chat models in order of preference.
         const list = await fetch(`${base}/models`, { headers: { authorization: `Bearer ${llmKey}` }, signal: AbortSignal.timeout(6000) }).catch(() => null)
@@ -98,13 +99,22 @@ export default async function handler(req: Req, res: Res) {
           return i === -1 ? order.length : i
         }
         for (const id of [...chat].sort((x, y) => rank(x) - rank(y)).slice(0, 4)) {
+          chosen = id
           r = await call(id)
           if (r.ok || ![400, 404, 429, 503].includes(r.status)) break // terms-not-accepted or gone models answer 400/404: try the next
         }
       }
       if (!r.ok) return fail(res, new URL(base).hostname, r)
-      const data = (await r.json()) as { choices?: { message?: { content?: string } }[] }
+      let data = (await r.json()) as { choices?: { message?: { content?: string } }[] }
       text = (data.choices?.[0]?.message?.content ?? '').trim()
+      if (!text) {
+        // Reasoning models sometimes spend the whole budget thinking and answer nothing: ask once more.
+        const again = await call(chosen)
+        if (again.ok) {
+          data = (await again.json()) as typeof data
+          text = (data.choices?.[0]?.message?.content ?? '').trim()
+        }
+      }
     } else if (gemini) {
       let last: Response | null = null
       for (const model of await geminiModels(gemini)) {
