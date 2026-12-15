@@ -54,7 +54,7 @@ async function fail(res: Res, provider: string, r: Response) {
   const body = (await r.text().catch(() => '')).slice(0, 300)
   console.error(`explain: ${provider} answered ${r.status}: ${body}`)
   const hint = r.status === 400 || r.status === 401 || r.status === 403 ? ' The server key looks invalid.' : r.status === 404 ? ' The model name was not found.' : r.status === 429 ? ' The free limit was reached.' : ''
-  return res.status(502).json({ error: `The AI service answered ${r.status}.${hint}` })
+  return res.status(502).json({ error: `The AI service (${provider}) answered ${r.status}.${hint}` })
 }
 
 export default async function handler(req: Req, res: Res) {
@@ -79,14 +79,23 @@ export default async function handler(req: Req, res: Res) {
     let text = ''
     if (llmKey) {
       const base = (process.env.LLM_BASE_URL ?? 'https://api.groq.com/openai/v1').replace(/\/$/, '')
-      const model = process.env.LLM_MODEL ?? 'llama-3.3-70b-versatile'
-      const r = await fetch(`${base}/chat/completions`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${llmKey}` },
-        signal: AbortSignal.timeout(12000),
-        body: JSON.stringify({ model, max_tokens: 300, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] }),
-      })
-      if (!r.ok) return fail(res, 'llm', r)
+      const call = (model: string) =>
+        fetch(`${base}/chat/completions`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${llmKey}` },
+          signal: AbortSignal.timeout(12000),
+          body: JSON.stringify({ model, max_tokens: 300, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] }),
+        })
+      let r = await call(process.env.LLM_MODEL ?? 'llama-3.3-70b-versatile')
+      if ((r.status === 404 || r.status === 400) && !process.env.LLM_MODEL) {
+        // The default name may be retired: ask the provider what it offers and use a chat model from the list.
+        const list = await fetch(`${base}/models`, { headers: { authorization: `Bearer ${llmKey}` }, signal: AbortSignal.timeout(6000) }).catch(() => null)
+        const ids = list?.ok ? (((await list.json()) as { data?: { id: string }[] }).data ?? []).map((m) => m.id) : []
+        const chat = ids.filter((id) => !/whisper|guard|tts|embed|vision|image|audio|moderation|prompt/i.test(id))
+        const pick = chat.find((id) => /llama.*(70b|instant|8b)/i.test(id)) ?? chat.find((id) => /grok/i.test(id)) ?? chat[0]
+        if (pick) r = await call(pick)
+      }
+      if (!r.ok) return fail(res, new URL(base).hostname, r)
       const data = (await r.json()) as { choices?: { message?: { content?: string } }[] }
       text = (data.choices?.[0]?.message?.content ?? '').trim()
     } else if (gemini) {
