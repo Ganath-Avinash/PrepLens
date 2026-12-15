@@ -609,16 +609,31 @@ function plainSelectRun(db: Database, q: string): SqlRun {
   }
 
   // Group ids: 'g' plus the group's values, so the same group keeps its id in every later stage.
+  // GROUP BY may name a SELECT alias (GROUP BY year): swap in the expression so the stage queries run on their own.
+  const aliases = new Map<string, string>()
+  for (const item of splitTop(sel.replace(/^\s*distinct\s+/i, ''))) {
+    const m = /^([\s\S]+?)\s+as\s+"?([A-Za-z_]\w*)"?\s*$/i.exec(item)
+    if (m && !/\bover\b/i.test(blankQuotes(m[1]))) aliases.set(m[2].toLowerCase(), m[1].trim())
+  }
+  const realCols = new Set((refs ?? []).flatMap((r) => r.cols.map((x) => x.toLowerCase())))
+  /** HAVING may use a SELECT alias too (HAVING n > 2). */
+  const unalias = (text: string) =>
+    text.replace(/'(?:[^']|'')*'|\b[A-Za-z_]\w*\b(?!\s*\()/g, (w) => {
+      const e = !w.startsWith("'") && !realCols.has(w.toLowerCase()) ? aliases.get(w.toLowerCase()) : undefined
+      return e ? `(${e})` : w
+    })
   const groupParts = group ? splitTop(group) : []
+  const groupExprs = groupParts.map((g) => (!realCols.has(g.toLowerCase()) && aliases.get(g.toLowerCase())) || g)
+  const groupSel = groupParts.map((g, i) => (groupExprs[i] !== g ? `${groupExprs[i]} AS "${g}"` : g)).join(', ')
   const gk =
     group && !groupParts.some((g) => /^\d+$/.test(g.trim()))
-      ? `'g' || ${groupParts.map((g) => `COALESCE(CAST((${g}) AS TEXT), '∅')`).join(` || '|' || `)}`
+      ? `'g' || ${groupExprs.map((g) => `COALESCE(CAST((${g}) AS TEXT), '∅')`).join(` || '|' || `)}`
       : null
   let groupOf: Record<string, string> | undefined
 
   // GROUP BY and HAVING
   if (group) {
-    const { table: t, ids } = withIds(`${group}, COUNT(*) AS rows_in_group`, gk, `${source} GROUP BY ${group}`)
+    const { table: t, ids } = withIds(`${groupSel}, COUNT(*) AS rows_in_group`, gk, `${source} GROUP BY ${group}`)
     if (gk && rkAll) {
       try {
         groupOf = Object.fromEntries(query(db, `SELECT ${rkAll}, ${gk} ${source}`).rows.map((r) => [String(r[0]), String(r[1])]))
@@ -633,7 +648,7 @@ function plainSelectRun(db: Database, q: string): SqlRun {
     prevRows = t.rows.length
     prevIds = ids
     if (having) {
-      const { table: h, ids: hIds } = withIds(`${group}, COUNT(*) AS rows_in_group, CASE WHEN (${having}) THEN 1 ELSE 0 END AS __keep`, gk, `${source} GROUP BY ${group}`)
+      const { table: h, ids: hIds } = withIds(`${groupSel}, COUNT(*) AS rows_in_group, CASE WHEN (${unalias(having)}) THEN 1 ELSE 0 END AS __keep`, gk, `${source} GROUP BY ${group}`)
       const keepAt = h.columns.length - 1
       const input: SqlTable = { columns: h.columns.slice(0, keepAt), rows: h.rows.map((r) => r.slice(0, keepAt)) }
       const dropped = h.rows.flatMap((r, i) => (r[keepAt] ? [] : [i]))
@@ -913,8 +928,32 @@ function crudRun(db: Database, q: string, kind: 'insert' | 'update' | 'delete'):
 
 /* ---------------- entry point ---------------- */
 
+/** Removes line comments (--) and block comments (outside quoted text), so they never confuse the clause splitter. */
+function stripComments(sql: string): string {
+  let out = ''
+  let quote: string | null = null
+  for (let i = 0; i < sql.length; i++) {
+    const ch = sql[i]
+    if (quote) {
+      out += ch
+      if (ch === quote) quote = null
+    } else if (ch === "'" || ch === '"') {
+      quote = ch
+      out += ch
+    } else if (ch === '-' && sql[i + 1] === '-') {
+      while (i < sql.length && sql[i] !== '\n') i++
+      out += '\n'
+    } else if (ch === '/' && sql[i + 1] === '*') {
+      const end = sql.indexOf('*/', i + 2)
+      i = end < 0 ? sql.length : end + 1
+      out += ' '
+    } else out += ch
+  }
+  return out
+}
+
 export function runQuery(db: Database, raw: string): SqlRun {
-  const q = raw.trim().replace(/;+\s*$/, '')
+  const q = stripComments(raw).trim().replace(/;+\s*$/, '')
   if (!q) return { query: raw, stages: [], error: 'Write a query first, or pick an example.' }
   if (mask(q).includes(';')) return { query: raw, stages: [], error: 'Run one statement at a time. Remove the extra semicolon and what follows it.' }
   const kind = /^\s*(\w+)/.exec(q)?.[1].toLowerCase()

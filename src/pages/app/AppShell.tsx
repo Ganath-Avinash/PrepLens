@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
-import { BookOpen, Code2, Database, LayoutDashboard, LogOut, Menu, UserRound, X } from 'lucide-react'
+import { BookOpen, Briefcase, Code2, Database, LayoutDashboard, LogOut, Menu, UserRound, X } from 'lucide-react'
 import { Logo } from '../../components/Brand'
 import { isGuest, useAuth } from '../../lib/auth'
 import { PageErrorBoundary, PageLoading } from '../../components/PageLoading'
@@ -14,6 +14,7 @@ const NAV_GROUPS: { label: string | null; items: { to: string; label: string; ic
     items: [
       { to: '/app/dbms/learn', label: 'Learn', icon: BookOpen },
       { to: '/app/dbms/playground', label: 'Playground', icon: Database },
+      { to: '/app/dbms/interview', label: 'Interview prep', icon: Briefcase },
     ],
   },
   {

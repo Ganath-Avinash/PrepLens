@@ -16,6 +16,7 @@ import { lessonBySlug } from './data/lessons'
 const Dashboard = lazy(() => import('./pages/app/Dashboard'))
 const DsaPlayground = lazy(() => import('./pages/app/dsa/Playground'))
 const DbmsPlayground = lazy(() => import('./pages/app/dbms/Playground'))
+const SqlInterview = lazy(() => import('./pages/app/dbms/Interview'))
 const Lessons = lazy(() => import('./pages/app/Lessons'))
 const LessonView = lazy(() => import('./pages/app/LessonView'))
 const Profile = lazy(() => import('./pages/app/Profile'))
@@ -29,6 +30,7 @@ const TITLES: Record<string, string> = {
   '/app/dsa/playground': 'DSA playground',
   '/app/dbms/learn': 'DBMS lessons',
   '/app/dbms/playground': 'SQL playground',
+  '/app/dbms/interview': 'SQL interview questions',
   '/app/lessons': 'Lessons',
   '/app/profile': 'Profile',
 }
@@ -85,6 +87,7 @@ export default function App() {
               <Route path="dsa/playground" element={<DsaPlayground />} />
               <Route path="dbms/learn" element={<Lessons track="sql" />} />
               <Route path="dbms/playground" element={<DbmsPlayground />} />
+              <Route path="dbms/interview" element={<SqlInterview />} />
               <Route path="python" element={<Navigate to="/app/dsa/playground" replace />} />
               <Route path="sql" element={<Navigate to="/app/dbms/playground" replace />} />
               <Route path="lessons" element={<Lessons />} />
