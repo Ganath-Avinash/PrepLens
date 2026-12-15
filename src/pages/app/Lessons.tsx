@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Lock } from 'lucide-react'
+import { PRO_LESSONS, usePlan } from '../../lib/plans'
 import { CheckCircle2 } from 'lucide-react'
 import { PageHeader } from './AppShell'
 import { lessons } from '../../data/lessons'
@@ -20,6 +22,7 @@ const CATEGORY = {
 
 export default function Lessons({ track }: { track?: LessonTrack }) {
   const { user } = useAuth()
+  const { limits } = usePlan()
   const [filter, setFilter] = useState<LessonTrack | 'all'>('all')
   const done = new Set(user ? getCompleted(user.id) : [])
   const shown = lessons.filter((l) => (track ?? filter) === 'all' || l.track === (track ?? filter))
@@ -63,6 +66,8 @@ export default function Lessons({ track }: { track?: LessonTrack }) {
                     <span className="flex items-center gap-1 text-keep">
                       <CheckCircle2 className="size-4" aria-hidden="true" /> Done
                     </span>
+                  ) : PRO_LESSONS.includes(l.slug) && !limits.advanced ? (
+                    <span className="flex items-center gap-1"><Lock className="size-3.5" aria-hidden="true" /> Pro</span>
                   ) : (
                     <span className="tabular-nums">{l.minutes} min</span>
                   )}

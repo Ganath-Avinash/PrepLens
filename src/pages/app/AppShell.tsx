@@ -2,8 +2,8 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
-import { BookOpen, Bookmark, Briefcase, BriefcaseBusiness, Bug, Code2, Database, LayoutDashboard, LibraryBig, LogOut, Menu, RotateCcw, UserRound, X } from 'lucide-react'
-import { Logo } from '../../components/Brand'
+import { PanelLeftClose, PanelLeftOpen, BookOpen, Bookmark, Briefcase, BriefcaseBusiness, Bug, Code2, Database, LayoutDashboard, LibraryBig, LogOut, Menu, RotateCcw, UserRound, X } from 'lucide-react'
+import { Logo, LogoMark } from '../../components/Brand'
 import { isGuest, useAuth } from '../../lib/auth'
 import { usePlan } from '../../lib/plans'
 import { PageErrorBoundary, PageLoading } from '../../components/PageLoading'
@@ -58,6 +58,33 @@ export function RequireAuth({ children }: { children: ReactElement }) {
 export default function AppShell() {
   const { user, signOut } = useAuth()
   const [open, setOpen] = useState(false)
+  // Desktop sidebar: full width, or a narrow icon rail. Remembered, and toggled with Ctrl+B (Cmd+B on a Mac).
+  const [rail, setRail] = useState(() => {
+    try {
+      return localStorage.getItem('ypb-sidebar') === 'rail'
+    } catch {
+      return false
+    }
+  })
+  const toggleRail = () =>
+    setRail((r) => {
+      try {
+        localStorage.setItem('ypb-sidebar', r ? 'full' : 'rail')
+      } catch {
+        /* the preference is a nice-to-have */
+      }
+      return !r
+    })
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        toggleRail()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
   const { pathname } = useLocation()
   const menuButton = useRef<HTMLButtonElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
@@ -79,39 +106,59 @@ export default function AppShell() {
     }
   }, [open])
 
-  const nav = (
-    <nav aria-label="App" className="flex flex-col gap-3.5">
+  const renderNav = (compact: boolean) => (
+    <nav aria-label="App" className={`flex flex-col ${compact ? 'items-center gap-1' : 'gap-2'}`}>
       {NAV_GROUPS.map((g, gi) => (
-        <div key={gi} className="flex flex-col gap-0.5">
-          {g.label && <p className="px-3 pb-1 text-xs font-semibold text-ink-3">{g.label}</p>}
+        <div key={gi} className={`flex flex-col gap-0.5 ${compact ? 'items-center' : ''} ${gi > 0 && compact ? 'mt-1 border-t border-line pt-1.5' : ''}`}>
+          {g.label && !compact && <p className="px-3 pb-0.5 pt-1 text-xs font-semibold text-ink-3">{g.label}</p>}
           {g.items.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               onClick={() => setOpen(false)}
+              title={compact ? `${g.label ? g.label + ': ' : ''}${label}` : undefined}
+              aria-label={compact ? `${g.label ? g.label + ' ' : ''}${label}` : undefined}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2 text-[15px] font-medium transition-colors ${
+                `flex items-center rounded-lg text-[15px] font-medium transition-colors ${compact ? 'size-10 justify-center' : 'gap-3 px-3 py-1.5'} ${
                   isActive ? 'bg-trace/15 font-semibold text-ink' : 'text-ink-2 hover:bg-paper-2 hover:text-ink'
                 }`
               }
             >
-              <Icon className="size-[18px]" aria-hidden="true" />
-              {label}
+              <Icon className="size-[18px] shrink-0" aria-hidden="true" />
+              {!compact && label}
             </NavLink>
           ))}
         </div>
       ))}
     </nav>
   )
+  const nav = renderNav(false)
 
   const plan = usePlan()
+  const signOutButton = (
+    <button
+      type="button"
+      onClick={() => {
+        signOutState.toLanding = true
+        signOut()
+      }}
+      className="grid size-9 shrink-0 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
+      aria-label={isGuest(user) ? 'Leave guest session' : 'Sign out'}
+      title={isGuest(user) ? 'Leave guest session' : 'Sign out'}
+    >
+      <LogOut className="size-[18px]" aria-hidden="true" />
+    </button>
+  )
+  const avatar = (
+    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mark font-bold text-mark-ink" title={`${user?.name} (${plan.name} plan)`} aria-hidden="true">
+      {user?.name.charAt(0).toUpperCase()}
+    </span>
+  )
   const footer = (
     <div className="shrink-0 border-t border-line pt-3">
       <div className="flex items-center gap-3 px-1">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mark font-bold text-mark-ink" aria-hidden="true">
-          {user?.name.charAt(0).toUpperCase()}
-        </span>
+        {avatar}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{user?.name}</p>
           <p className="truncate text-xs text-ink-3">
@@ -119,18 +166,7 @@ export default function AppShell() {
             {!isGuest(user) && user?.email ? ` · ${user.email}` : ''}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            signOutState.toLanding = true
-            signOut()
-          }}
-          className="grid size-9 shrink-0 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
-          aria-label={isGuest(user) ? 'Leave guest session' : 'Sign out'}
-          title={isGuest(user) ? 'Leave guest session' : 'Sign out'}
-        >
-          <LogOut className="size-[18px]" aria-hidden="true" />
-        </button>
+        {signOutButton}
       </div>
       {plan.plan !== 'pro' && (
         <Link to={isGuest(user) ? '/signup' : '/#plans'} className="mt-2.5 block rounded-lg bg-paper-2 px-3 py-2 text-[13px] text-ink-2 hover:text-ink">
@@ -139,19 +175,39 @@ export default function AppShell() {
       )}
     </div>
   )
+  const railFooter = (
+    <div className="flex shrink-0 flex-col items-center gap-1.5 border-t border-line pt-2.5">
+      {avatar}
+      {signOutButton}
+    </div>
+  )
 
   return (
-    <div className="min-h-dvh text-ink lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="min-h-dvh text-ink lg:grid lg:grid-cols-[var(--sb)_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-200" style={{ ['--sb' as string]: rail ? '4.25rem' : '15rem' }}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r border-line bg-surface px-4 py-5 lg:flex">
-        <div className="shrink-0 px-1">
-          <Logo to="/app" />
+      <aside className={`sticky top-0 hidden h-dvh flex-col gap-3 overflow-hidden border-r border-line bg-surface py-4 lg:flex ${rail ? 'items-center px-2' : 'px-3'}`}>
+        <div className={`flex shrink-0 items-center ${rail ? 'flex-col gap-2' : 'justify-between px-1'}`}>
+          {rail ? (
+            <Link to="/app" aria-label="PrepLens home" title="PrepLens"><LogoMark className="size-9" /></Link>
+          ) : (
+            <Logo to="/app" />
+          )}
+          <button
+            type="button"
+            onClick={toggleRail}
+            className="grid size-9 shrink-0 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
+            aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!rail}
+            title={`${rail ? 'Expand' : 'Collapse'} sidebar (Ctrl+B)`}
+          >
+            {rail ? <PanelLeftOpen className="size-[18px]" aria-hidden="true" /> : <PanelLeftClose className="size-[18px]" aria-hidden="true" />}
+          </button>
         </div>
-        <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">{nav}</div>
-        {footer}
+        <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">{renderNav(rail)}</div>
+        {rail ? railFooter : footer}
       </aside>
 
       {/* Mobile top bar and drawer */}

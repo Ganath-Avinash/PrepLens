@@ -1,5 +1,5 @@
 """
-YourPrepBuddy tracer. Runs inside Pyodide.
+PrepLens tracer. Runs inside Pyodide.
 
 run_trace(code, max_steps) executes the user's program under sys.settrace and
 returns a JSON string shaped like Trace in src/types/trace.ts: one step per

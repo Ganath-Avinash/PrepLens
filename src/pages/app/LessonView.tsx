@@ -19,6 +19,8 @@ import { getCompleted, setCompleted } from '../../lib/progress'
 import { recordQuiz } from '../../progress/store'
 import { recordLessonAnswer } from '../../progress/revision'
 import NotFound from '../NotFound'
+import { PRO_LESSONS, usePlan } from '../../lib/plans'
+import { PlanNote } from '../../components/PlanNote'
 
 export default function LessonView() {
   const { slug } = useParams()
@@ -27,6 +29,7 @@ export default function LessonView() {
   // Bumped after a toggle so progress is re-read from storage (works across lesson changes too).
   const [, refresh] = useState(0)
 
+  const { plan, limits } = usePlan()
   if (!lesson || !user) return <NotFound inApp />
   const done = getCompleted(user.id).includes(lesson.slug)
 
@@ -40,6 +43,18 @@ export default function LessonView() {
   const toggleDone = () => {
     setCompleted(user.id, lesson.slug, !done)
     refresh((n) => n + 1)
+  }
+
+  if (PRO_LESSONS.includes(lesson.slug) && !limits.advanced) {
+    return (
+      <article className="mx-auto max-w-3xl px-5 py-7 sm:px-8">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{lesson.title}</h1>
+        <p className="mt-3 text-lg leading-relaxed text-ink-2">{lesson.summary}</p>
+        <div className="mt-6">
+          <PlanNote plan={plan}>Advanced SQL lessons, window functions and recursion, are part of the Pro plan.</PlanNote>
+        </div>
+      </article>
+    )
   }
 
   return (

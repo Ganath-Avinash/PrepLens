@@ -192,15 +192,17 @@ function moveGuestProgress(toId: string | null) {
 
 /** Two ready-made accounts so every plan can be tried without signing up. Created on first sign in. */
 export const DEMO_ACCOUNTS = [
-  { id: 'demo-student', plan: 'free' as const, name: 'Student Demo', email: 'student@prepbuddy.demo', password: 'Student@123' },
-  { id: 'demo-pro', plan: 'pro' as const, name: 'Pro Demo', email: 'pro@prepbuddy.demo', password: 'ProUser@123' },
+  { id: 'demo-student', plan: 'free' as const, name: 'Student Demo', email: 'student@preplens.demo', password: 'Student@123' },
+  { id: 'demo-pro', plan: 'pro' as const, name: 'Pro Demo', email: 'pro@preplens.demo', password: 'ProUser@123' },
 ]
 
 async function seedDemoAccounts() {
   const users = readUsers()
   let changed = false
   for (const d of DEMO_ACCOUNTS) {
-    if (users.some((u) => u.id === d.id)) continue
+    const at = users.findIndex((u) => u.id === d.id)
+    if (at >= 0 && users[at].email === d.email) continue
+    if (at >= 0) users.splice(at, 1) // renamed demo email: rebuild the account
     const salt = randomHex(16)
     users.push({
       id: d.id,

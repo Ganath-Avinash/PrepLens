@@ -4,7 +4,7 @@ export function encodeCode(code: string): string {
 }
 
 export function decodeCode(s: string | null): string | null {
-  if (!s) return null
+  if (!s || s.length > 20000) return null // a shared program is a few lines, so refuse absurd links
   try {
     return decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))
   } catch {

@@ -14,7 +14,7 @@ const POINTS = [
   { icon: Eye, text: 'See every variable at the moment it changes' },
   { icon: Layers, text: 'Watch the call stack grow and unwind' },
   { icon: Undo2, text: 'Step backwards as well as forwards' },
-  { icon: Sparkles, text: 'Ask Prep Buddy why, in plain words' },
+  { icon: Sparkles, text: 'Ask Lens why, in plain words' },
 ]
 
 /**
