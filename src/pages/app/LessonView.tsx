@@ -64,10 +64,12 @@ export default function LessonView() {
         </div>
       )}
 
-      {(content.scene || content.sqlScene) && (
+      {(content.scene || content.sqlScene || scenes) && (
         <section className="mt-8" aria-labelledby="watch">
           <h2 id="watch" className="mb-3 text-xl font-semibold">Watch it</h2>
-          {content.sqlScene ? (
+          {scenes ? (
+            <DsaScene scenes={scenes} />
+          ) : content.sqlScene ? (
             <SqlScene key={lesson.slug} {...content.sqlScene} />
           ) : content.scene === 'crud' ? (
             <SqlScene seed={CRUD_SEED} steps={CRUD_STEPS} title="CRUD on a books table" />
@@ -80,10 +82,6 @@ export default function LessonView() {
           ) : (
             <BankScene />
           )}
-      {(content.scene || scenes) && (
-        <section className="mt-8" aria-labelledby="watch">
-          <h2 id="watch" className="mb-3 text-xl font-semibold">Watch it</h2>
-          {scenes ? <DsaScene scenes={scenes} /> : content.scene === 'crud' ? <SqlScene seed={CRUD_SEED} steps={CRUD_STEPS} title="CRUD on a books table" /> : <BankScene />}
           {content.facts && (
             <dl className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
               {content.facts.map(([term, text]) => (
