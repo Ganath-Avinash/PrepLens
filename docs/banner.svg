@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="YourPrepBuddy: watch your code run, one line at a time">
+  <rect width="1200" height="300" fill="#152238"/>
+  <g stroke="#ffffff" stroke-opacity="0.05">
+    <path d="M0 50H1200M0 100H1200M0 150H1200M0 200H1200M0 250H1200"/>
+    <path d="M100 0V300M200 0V300M300 0V300M400 0V300M500 0V300M600 0V300M700 0V300M800 0V300M900 0V300M1000 0V300M1100 0V300"/>
+  </g>
+  <!-- the code card -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22">
+    <rect x="700" y="48" width="440" height="204" rx="14" fill="#0b1424" stroke="#ffffff" stroke-opacity="0.12"/>
+    <text x="728" y="92" fill="#6f7c95">1</text><text x="768" y="92" fill="#9fb4ff">for</text><text x="816" y="92" fill="#e6ecff">n</text><text x="840" y="92" fill="#9fb4ff">in</text><text x="880" y="92" fill="#e6ecff">[3, 8, 15]:</text>
+    <rect x="701" y="112" width="438" height="40" fill="#ffd43b"/>
+    <text x="728" y="140" fill="#3a2f00">2</text><text x="768" y="140" fill="#3a2f00" font-weight="700">total = total + n</text>
+    <text x="728" y="188" fill="#6f7c95">3</text><text x="768" y="188" fill="#9fb4ff">print</text><text x="840" y="188" fill="#e6ecff">(total)</text>
+    <text x="728" y="232" fill="#6f7c95" font-size="16">Step 6 of 11  ·  total = 11</text>
+  </g>
+  <g font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+    <rect x="72" y="72" width="44" height="44" rx="11" fill="#ffd43b"/>
+    <rect x="82" y="86" width="24" height="5" rx="2.5" fill="#152238"/><rect x="82" y="97" width="16" height="5" rx="2.5" fill="#152238"/>
+    <text x="132" y="106" font-size="34" font-weight="700" fill="#ffffff">YourPrepBuddy</text>
+    <text x="72" y="178" font-size="46" font-weight="700" fill="#ffffff">Watch your code run,</text>
+    <text x="72" y="232" font-size="46" font-weight="700" fill="#ffffff">one line at a time.</text>
+  </g>
+</svg>
