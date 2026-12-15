@@ -45,7 +45,6 @@ const TITLES: Record<string, string> = {
   '/app/saved': 'Saved',
   '/app/interview': 'Interview prep',
   '/app/interview/python': 'Python interview questions',
-  '/app/interview/sql': 'SQL interview questions',
 }
 
 function titleFor(pathname: string) {
@@ -112,7 +111,7 @@ export default function App() {
               <Route path="saved" element={<Saved />} />
               <Route path="interview" element={<InterviewHub />} />
               <Route path="interview/python" element={<LibraryPlaceholder track="python" />} />
-              <Route path="interview/sql" element={<LibraryPlaceholder track="sql" />} />
+              <Route path="interview/sql" element={<Navigate to="/app/dbms/interview" replace />} />
               <Route path="*" element={<NotFound inApp />} />
             </Route>
             <Route path="*" element={<NotFound />} />

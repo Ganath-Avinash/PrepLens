@@ -34,7 +34,7 @@ export const ROADMAP: Record<LessonTrack, { title: string; blurb: string; librar
   sql: {
     title: 'SQL and DBMS',
     blurb: 'What SQL rounds and DBMS viva questions cover, from the first SELECT to transactions.',
-    library: '/app/interview/sql',
+    library: '/app/dbms/interview',
     steps: [
       { id: 'sql-crud', title: 'CRUD and filtering', ask: 'Write SELECT, INSERT, UPDATE and DELETE with the right WHERE, and handle NULL.', lessons: ['crud', 'filtering-rows'], topic: 'Filtering' },
       { id: 'sql-join', title: 'Joins', ask: 'Choose INNER or LEFT JOIN and predict the row count.', lessons: ['joins'], topic: 'Joins' },
