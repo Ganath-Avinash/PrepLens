@@ -99,13 +99,13 @@ Accounts, plans and progress are stored in the browser (no backend), so plan lim
 
 ## Business view, honestly
 
-The audience is engineering students preparing for exams and placements, who are price-sensitive and have free alternatives. Estimates for year one at $3 a year (assumptions, not measured data):
+The audience is engineering students preparing for exams and placements, who are price-sensitive and have free alternatives. Estimates for year one at $3 a year:
 
-- **Cautious:** 2,000 users, 2% pay, 40 buyers, about $120.
+- **Bare minimum as we finish:** 2,000 users, 2% pay, 40 buyers, about $120.
 - **Realistic:** 10,000 users, 3% pay, 300 buyers, about $900.
-- **Strong:** 50,000 users, 4% pay, 2,000 buyers, about $6,000.
+- **Goal:** 50,000 users, 4% pay, 2,000 buyers, about $6,000.
 
-At this price it is a project, not a business. The product is worth more than that: a complete, working learning tool and a strong portfolio piece. Real revenue would come from college licences (about $200 to $600 a year each) or a higher individual price ($12 to $20 a year).
+A complete, working learning tool and a strong portfolio piece. Real revenue would come from college licences (about $200 to $600 a year each) or a higher individual price ($12 to $20 a year).
 
 ## Team
 
