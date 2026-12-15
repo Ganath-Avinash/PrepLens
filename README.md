@@ -43,7 +43,7 @@ Built for the **iQOO hackathon (December 2026)**.
 | App shell, dashboard, lessons, profile | Done |
 | Python engine (Pyodide + `sys.settrace` in a Web Worker) | Done (steps, frames, objects, output, errors, step cap) |
 | SQL engine (sql.js, staged sub-queries) | Done (SELECT stages, JOIN, GROUP BY, HAVING, INSERT, UPDATE, DELETE) |
-| Monaco editor | Planned |
+| Monaco editor | Done (falls back to a textarea if it cannot load) |
 | AI tutor | Planned |
 
 ## Live demo
@@ -131,7 +131,7 @@ The repo includes `vercel.json` (SPA rewrite). On Vercel: import the repo, frame
 - [ ] Object-graph arrows, linked list and tree drawing
 - [x] SQL stage engine
 - [ ] Row animations between stages
-- [ ] Monaco editor
+- [x] Monaco editor
 - [ ] AI explain and hint function
 - [ ] Shareable links (code in the URL), example gallery
 - [ ] Real accounts, teacher dashboard

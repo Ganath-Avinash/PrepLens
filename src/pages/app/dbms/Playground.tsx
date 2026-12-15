@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom'
 import { AlertCircle, Loader2, Play, Table2 } from 'lucide-react'
 import { PageHeader } from '../AppShell'
 import { btn } from '../../../components/ui'
+import { CodeEditor } from '../../../components/CodeEditor'
+import type { CodeEditorHandle } from '../../../components/CodeEditor'
 import { StageTable } from '../../../components/StageTable'
 import { PlayerBar } from '../../../engine/player/PlayerBar'
 import { usePlayer } from '../../../engine/player/usePlayer'
@@ -22,7 +24,7 @@ export default function DbmsPlayground() {
   const [run, setRun] = useState<SqlRun | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
-  const editor = useRef<HTMLTextAreaElement>(null)
+  const editor = useRef<CodeEditorHandle>(null)
   const stages = run?.stages ?? []
   const player = usePlayer(stages.length)
 
@@ -49,16 +51,9 @@ export default function DbmsPlayground() {
       .finally(() => setLoading(false))
   }, [execute])
 
-  const insertText = (text: string) => {
-    const el = editor.current
-    const s = el?.selectionStart ?? query.length
-    const e = el?.selectionEnd ?? s
-    setQuery(query.slice(0, s) + text + query.slice(e))
-    requestAnimationFrame(() => {
-      el?.focus()
-      el?.setSelectionRange(s + text.length, s + text.length)
-    })
-  }
+  const insertText = (text: string) => editor.current?.insert(text)
+  const runRef = useRef(execute)
+  runRef.current = execute
 
   const stage = stages[player.index]
 
@@ -127,22 +122,7 @@ export default function DbmsPlayground() {
               <span className="font-mono">query.sql</span>
               <span>SQLite</span>
             </div>
-            <label htmlFor="sql-code" className="sr-only">SQL query</label>
-            <textarea
-              id="sql-code"
-              ref={editor}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                  e.preventDefault()
-                  execute(query)
-                }
-              }}
-              spellCheck={false}
-              rows={6}
-              className="block w-full resize-y bg-code-bg px-4 py-3 font-mono text-[13px] leading-[1.7] text-code-ink caret-mark focus:outline-none"
-            />
+            <CodeEditor ref={editor} value={query} onChange={setQuery} language="sql" onRun={() => runRef.current(query)} lines={6} label="SQL query" />
             <p className="border-t border-white/10 bg-code-bg px-4 py-1.5 text-xs text-code-dim">Ctrl + Enter to run</p>
           </section>
 

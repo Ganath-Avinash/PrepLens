@@ -4,7 +4,10 @@ import { useSearchParams } from 'react-router-dom'
 import { AlertCircle, Loader2, Pencil, Play } from 'lucide-react'
 import { PageHeader } from '../AppShell'
 import { btn } from '../../../components/ui'
+import { CodeEditor } from '../../../components/CodeEditor'
+import type { CodeEditorHandle } from '../../../components/CodeEditor'
 import { CodeLines } from '../../../components/CodeLines'
+import { StructureView } from '../../../components/StructureView'
 import { FramesPanel, ObjectsPanel, OutputPanel } from '../../../components/TracePanels'
 import { PlayerBar } from '../../../engine/player/PlayerBar'
 import { usePlayer } from '../../../engine/player/usePlayer'
@@ -25,7 +28,7 @@ export default function DsaPlayground() {
   const [engine, setEngine] = useState<EngineStatus>('idle')
   const steps = trace?.steps ?? []
   const player = usePlayer(steps.length, 1100)
-  const editor = useRef<HTMLTextAreaElement>(null)
+  const editor = useRef<CodeEditorHandle>(null)
 
   // Start downloading Python as soon as the page opens, so Visualize feels instant later.
   useEffect(() => {
@@ -115,7 +118,7 @@ export default function DsaPlayground() {
             <div className="flex items-center justify-between bg-code-bg px-4 py-2 text-[13px] text-code-dim">
               <span className="font-mono">main.py</span>
               {stepping ? (
-                <button type="button" onClick={() => { setTrace(null); requestAnimationFrame(() => editor.current?.focus()) }} className="flex items-center gap-1.5 text-code-ink hover:text-mark">
+                <button type="button" onClick={() => { setTrace(null); setTimeout(() => editor.current?.focus(), 50) }} className="flex items-center gap-1.5 text-code-ink hover:text-mark">
                   <Pencil className="size-3.5" aria-hidden="true" /> Edit code
                 </button>
               ) : (
@@ -126,29 +129,8 @@ export default function DsaPlayground() {
               <CodeLines code={trace.code} activeLine={step?.line} onLineClick={jumpToLine} className="min-h-[18rem]" />
             ) : (
               <>
-                <label htmlFor="py-code" className="sr-only">Python code</label>
-                <textarea
-                  id="py-code"
-                  ref={editor}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Tab') {
-                      e.preventDefault()
-                      const el = e.currentTarget
-                      const s = el.selectionStart
-                      setCode(code.slice(0, s) + '    ' + code.slice(el.selectionEnd))
-                      requestAnimationFrame(() => el.setSelectionRange(s + 4, s + 4))
-                    } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                      e.preventDefault()
-                      visualize()
-                    }
-                  }}
-                  spellCheck={false}
-                  rows={Math.max(14, code.split('\n').length + 1)}
-                  className="block min-h-[18rem] w-full resize-y bg-code-bg px-4 py-3 font-mono text-[13px] leading-[1.7] text-code-ink caret-mark focus:outline-none"
-                />
-                <p className="border-t border-white/10 bg-code-bg px-4 py-1.5 text-xs text-code-dim">Ctrl + Enter to visualize. Tab inserts 4 spaces.</p>
+                <CodeEditor ref={editor} value={code} onChange={setCode} language="python" onRun={visualize} label="Python code" />
+                <p className="border-t border-white/10 bg-code-bg px-4 py-1.5 text-xs text-code-dim">Ctrl + Enter to visualize.</p>
               </>
             )}
           </div>
@@ -164,6 +146,7 @@ export default function DsaPlayground() {
         <div className="flex min-w-0 flex-col gap-4">
           {stepping && step ? (
             <>
+              <StructureView step={step} />
               <FramesPanel step={step} prev={prev} />
               <ObjectsPanel step={step} />
               <OutputPanel step={step} />

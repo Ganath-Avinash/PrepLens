@@ -3,6 +3,10 @@ import { Link, useParams } from 'react-router-dom'
 import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { PreviewNote } from './AppShell'
 import { btn } from '../../components/ui'
+import { BankScene } from '../../components/BankScene'
+import { Quiz } from '../../components/Quiz'
+import { SqlScene } from '../../components/SqlScene'
+import { CRUD_SEED, CRUD_STEPS, lessonContent } from '../../data/lessonContent'
 import { CodeLines } from '../../components/CodeLines'
 import { lessonBySlug, lessons } from '../../data/lessons'
 import { useAuth } from '../../lib/auth'
@@ -22,6 +26,7 @@ export default function LessonView() {
   const idx = lessons.indexOf(lesson)
   const prev = lessons[idx - 1]
   const next = lessons[idx + 1]
+  const content = lessonContent[lesson.slug] ?? {}
   const tool = lesson.track === 'python' ? '/app/dsa/playground' : '/app/dbms/playground'
 
   const toggleDone = () => {
@@ -43,9 +48,31 @@ export default function LessonView() {
         {lesson.track === 'python' ? 'Python' : 'SQL'}, about {lesson.minutes} minutes
       </p>
 
-      <div className="mt-6">
-        <PreviewNote>Preview: the lesson text and check question are still being written.</PreviewNote>
-      </div>
+      {content.intro?.map((para) => (
+        <p key={para} className="mt-5 max-w-[65ch] leading-relaxed text-ink-2">{para}</p>
+      ))}
+      {!content.intro && !content.quiz && (
+        <div className="mt-6">
+          <PreviewNote>Preview: the lesson text and check question are still being written.</PreviewNote>
+        </div>
+      )}
+
+      {content.scene && (
+        <section className="mt-8" aria-labelledby="watch">
+          <h2 id="watch" className="mb-3 text-xl font-semibold">Watch it</h2>
+          {content.scene === 'crud' ? <SqlScene seed={CRUD_SEED} steps={CRUD_STEPS} title="CRUD on a books table" /> : <BankScene />}
+          {content.facts && (
+            <dl className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+              {content.facts.map(([term, text]) => (
+                <div key={term}>
+                  <dt className="font-mono text-[13px] font-semibold">{term}</dt>
+                  <dd className="text-ink-2">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
+      )}
 
       <section className="mt-8">
         <h2 className="text-xl font-semibold">By the end you can</h2>
@@ -71,9 +98,15 @@ export default function LessonView() {
       </section>
 
       <section className="mt-10 rounded-2xl border border-line bg-surface p-5">
-        <h2 className="text-xl font-semibold">Check your understanding</h2>
-        <p className="mt-2 text-ink-2">A short question goes here, answered by predicting what the program does next.</p>
-        <button type="button" onClick={toggleDone} className={`${done ? btn.outline : btn.ink} mt-4`} aria-pressed={done}>
+        <h2 className="mb-4 text-xl font-semibold">Check your understanding</h2>
+        {content.quiz ? (
+          <Quiz key={lesson.slug} questions={content.quiz} onComplete={(score) => {
+            if (score === content.quiz!.length && !done) toggleDone()
+          }} />
+        ) : (
+          <p className="text-ink-2">A short question goes here, answered by predicting what the program does next.</p>
+        )}
+        <button type="button" onClick={toggleDone} className={`${done ? btn.outline : btn.ink} mt-5`} aria-pressed={done}>
           {done ? 'Marked as done. Undo' : 'Mark lesson as done'}
         </button>
       </section>

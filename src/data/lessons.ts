@@ -67,6 +67,17 @@ print(prev.val)`,
 print(fact(4))`,
   },
   {
+    slug: 'crud',
+    track: 'sql',
+    title: 'CRUD: create, read, update, delete',
+    summary: 'The four things you do with data, and why a missing WHERE is dangerous.',
+    minutes: 8,
+    outcomes: ['Match INSERT, SELECT, UPDATE and DELETE to Create, Read, Update, Delete', 'Use WHERE to limit an UPDATE or DELETE', 'Spot a statement that would change every row'],
+    starter: `UPDATE students
+SET score = score + 5
+WHERE city = 'Pune';`,
+  },
+  {
     slug: 'filtering-rows',
     track: 'sql',
     title: 'Filtering rows with WHERE',
@@ -101,6 +112,19 @@ LEFT JOIN courses c ON c.id = e.course_id;`,
 FROM students
 GROUP BY city
 HAVING COUNT(*) > 2;`,
+  },
+  {
+    slug: 'acid',
+    track: 'sql',
+    title: 'Transactions and ACID',
+    summary: 'Why a bank transfer either fully happens or not at all, and the four promises behind it.',
+    minutes: 12,
+    outcomes: ['Explain Atomicity, Consistency, Isolation and Durability', 'Say what BEGIN, COMMIT and ROLLBACK do', 'Explain what goes wrong without a transaction'],
+    starter: `-- The playground runs one statement at a time,
+-- so each statement here is its own transaction.
+UPDATE students
+SET score = score - 10
+WHERE id = 1;`,
   },
 ]
 
