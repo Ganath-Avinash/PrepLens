@@ -128,14 +128,27 @@ The repo includes `vercel.json` (SPA rewrite). On Vercel: import the repo, frame
 
 - [x] Landing page, auth, app shell, lessons UI
 - [x] Python tracer and frames/objects panels
-- [ ] Object-graph arrows, linked list and tree drawing
+- [x] Object-graph arrows, linked list and tree drawing
 - [x] SQL stage engine
 - [ ] Row animations between stages
 - [x] Monaco editor
-- [ ] AI explain and hint function
-- [ ] Shareable links (code in the URL), example gallery
+- [x] AI explain and hint function
+- [x] Shareable links (code in the URL)
+- [ ] Example gallery page
 - [ ] Real accounts, teacher dashboard
 
 ## Team
 
 Built by a two-person team for the iQOO hackathon.
+
+## AI explanations (optional)
+
+The "Explain this step" box calls a Vercel function, `api/explain.ts`. Set one of these environment variables in Vercel (Settings, Environment Variables, then redeploy). The first one that is set is used:
+
+| Variable | Provider |
+| --- | --- |
+| `LLM_API_KEY` | Any OpenAI-compatible API. Defaults to Groq (free tier). Set `LLM_BASE_URL` and `LLM_MODEL` for others, for example xAI. |
+| `GEMINI_API_KEY` | Google Gemini (free tier). The model is picked from the live model list. |
+| `ANTHROPIC_API_KEY` | Anthropic Claude Haiku. |
+
+With none set, the box says AI explanations are not switched on, and the built-in step-by-step explanations still work. Keys stay on the server and never reach the browser.
