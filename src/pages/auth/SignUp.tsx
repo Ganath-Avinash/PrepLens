@@ -9,7 +9,7 @@ import { AuthError, safeRedirect, useAuth } from '../../lib/auth'
 import type { Track } from '../../lib/auth'
 
 const TRACKS: { value: Track; label: string; hint: string }[] = [
-  { value: 'python', label: 'Python and DSA', hint: 'Loops, recursion, lists, linked lists' },
+  { value: 'python', label: 'Python', hint: 'Loops, recursion, lists, linked lists' },
   { value: 'sql', label: 'SQL', hint: 'Filtering, joins, grouping' },
   { value: 'both', label: 'Both', hint: 'A mix of everything' },
 ]
@@ -71,7 +71,7 @@ export default function SignUp() {
         </>
       }
     >
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3.5">
         {errors.form && <FormAlert>{errors.form}</FormAlert>}
         <TextField
           id="signup-name"
@@ -102,7 +102,7 @@ export default function SignUp() {
           error={errors.password}
         />
         {/* Live checklist, so people fix the password before submitting rather than after. */}
-        <ul className="-mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Password requirements">
+        <ul className="-mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[13px]" aria-label="Password requirements">
           {passwordRules.map((r) => {
             const ok = r.test(password)
             return (
@@ -116,12 +116,12 @@ export default function SignUp() {
         </ul>
 
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-ink">What do you want to practise first?</legend>
-          <div className="grid gap-2">
+          <legend className="mb-1.5 text-sm font-medium text-ink">What do you want to practise first?</legend>
+          <div className="grid grid-cols-3 gap-2">
             {TRACKS.map((t) => (
               <label
                 key={t.value}
-                className="flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-surface px-3.5 py-2.5 transition-colors hover:border-ink-3 has-[:checked]:border-trace has-[:checked]:ring-1 has-[:checked]:ring-trace has-[:focus-visible]:ring-2"
+                className="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-2 transition-colors hover:border-ink-3 has-[:checked]:border-trace has-[:checked]:ring-1 has-[:checked]:ring-trace has-[:focus-visible]:ring-2"
               >
                 <input
                   type="radio"
@@ -129,26 +129,20 @@ export default function SignUp() {
                   value={t.value}
                   checked={track === t.value}
                   onChange={() => setTrack(t.value)}
-                  className="size-4 accent-[var(--trace)]"
+                  className="size-3.5 shrink-0 accent-[var(--trace)]"
                 />
-                <span>
-                  <span className="block font-medium">{t.label}</span>
-                  <span className="block text-sm text-ink-3">{t.hint}</span>
-                </span>
+                <span className="text-[15px] font-medium" title={t.hint}>{t.label}</span>
               </label>
             ))}
           </div>
-          <p className="mt-2 text-sm text-ink-3">You can change this later in your profile.</p>
+          <p className="mt-1.5 text-[13px] text-ink-3">You can change this later in your profile.</p>
         </fieldset>
 
         <button type="submit" className={`${btn.primary} ${btn.lg} w-full`} disabled={busy}>
           {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
           {busy ? 'Creating account' : 'Create account'}
         </button>
-        <p className="rounded-lg bg-paper-2 px-3.5 py-2.5 text-sm text-ink-2">
-          Your account and progress are saved in this browser only, with no server. Sign in again from this same
-          browser to pick up where you left off. Another device, a private window or clearing site data will not have them.
-        </p>
+        <p className="text-center text-[13px] text-ink-3">Accounts and progress are saved in this browser only.</p>
       </form>
     </AuthLayout>
   )

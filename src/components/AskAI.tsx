@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, Volume2, VolumeX } from 'lucide-react'
 import { BuddyMark } from './BuddyMark'
 import { askAi } from '../lib/ai'
+import { usePlan } from '../lib/plans'
 import { SPEEDS, canSpeak, speak, stopSpeaking } from '../lib/speak'
 
 interface Props {
@@ -11,6 +12,15 @@ interface Props {
   context: string
   /** Changes whenever the step changes, so an old conversation is cleared. */
   stepKey: string | number
+}
+
+const dayKey = (id: string) => `ypb-ai-${id}-${new Date().toISOString().slice(0, 10)}`
+function usedToday(id: string) {
+  try {
+    return Number(localStorage.getItem(dayKey(id))) || 0
+  } catch {
+    return 0
+  }
 }
 
 type Turn = { id: number; from: 'you' | 'buddy'; text: string; failed?: boolean }
@@ -30,6 +40,8 @@ const SUGGESTIONS: Record<Props['kind'], { label: string; question?: string }[]>
 
 /** The tutor: a small chat about the step you are on. Answers can be read aloud. */
 export function AskAI({ kind, code, context, stepKey }: Props) {
+  const { plan, limits, user } = usePlan()
+  const [used, setUsed] = useState(() => usedToday(user?.id ?? 'guest'))
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -52,11 +64,27 @@ export function AskAI({ kind, code, context, stepKey }: Props) {
 
   async function ask(question?: string, label?: string) {
     if (busy) return
+    const uid = user?.id ?? 'guest'
+    const asked = question ?? label ?? 'Explain this step'
+    if (usedToday(uid) >= limits.ai) {
+      const more = plan === 'guest' ? 'Create a free account for 15 a day, or Pro for unlimited.' : 'Pro has no daily limit.'
+      setTurns((t) => [
+        ...t,
+        { id: nextId.current++, from: 'you', text: asked },
+        { id: nextId.current++, from: 'buddy', text: `You have used all ${limits.ai} answers for today on the ${plan === 'guest' ? 'Guest' : 'Account'} plan. ${more}`, failed: true },
+      ])
+      setText('')
+      return
+    }
     const key = `${stepKey}`
-    setTurns((t) => [...t, { id: nextId.current++, from: 'you', text: question ?? label ?? 'Explain this step' }])
+    setTurns((t) => [...t, { id: nextId.current++, from: 'you', text: asked }])
     setText('')
     setBusy(true)
     const result = await askAi({ kind, code: latest.current.code, context: latest.current.context, question })
+    if (result.ok) {
+      localStorage.setItem(dayKey(uid), String(usedToday(uid) + 1))
+      setUsed(usedToday(uid))
+    }
     if (key !== `${stepKey}`) return // the learner moved on while we waited
     setTurns((t) => [...t, { id: nextId.current++, from: 'buddy', text: result.ok ? result.text : result.message, failed: !result.ok }])
     setBusy(false)
@@ -85,7 +113,9 @@ export function AskAI({ kind, code, context, stepKey }: Props) {
         <BuddyMark className="size-9 shrink-0" />
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold leading-tight">Prep Buddy</h2>
-          <p className="truncate text-[13px] text-ink-3">Ask about the step you are on</p>
+          <p className="truncate text-[13px] text-ink-3">
+            Ask about the step you are on{Number.isFinite(limits.ai) ? ` · ${Math.max(0, limits.ai - used)} of ${limits.ai} answers left today` : ''}
+          </p>
         </div>
       </header>
 

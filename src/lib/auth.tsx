@@ -17,6 +17,8 @@ export interface User {
   email: string
   track: Track
   createdAt: string
+  /** Missing means a free account. Guests are not stored users. */
+  plan?: 'free' | 'pro'
 }
 
 export type Track = 'python' | 'sql' | 'both'
@@ -188,9 +190,37 @@ function moveGuestProgress(toId: string | null) {
   window.dispatchEvent(new Event(PROGRESS_EVENT))
 }
 
+/** Two ready-made accounts so every plan can be tried without signing up. Created on first sign in. */
+export const DEMO_ACCOUNTS = [
+  { id: 'demo-student', plan: 'free' as const, name: 'Student Demo', email: 'student@prepbuddy.demo', password: 'Student@123' },
+  { id: 'demo-pro', plan: 'pro' as const, name: 'Pro Demo', email: 'pro@prepbuddy.demo', password: 'ProUser@123' },
+]
+
+async function seedDemoAccounts() {
+  const users = readUsers()
+  let changed = false
+  for (const d of DEMO_ACCOUNTS) {
+    if (users.some((u) => u.id === d.id)) continue
+    const salt = randomHex(16)
+    users.push({
+      id: d.id,
+      name: d.name,
+      email: d.email,
+      track: 'both',
+      plan: d.plan,
+      createdAt: new Date().toISOString(),
+      salt,
+      passwordHash: await hashPassword(d.password, salt),
+    })
+    changed = true
+  }
+  if (changed) writeUsers(users)
+}
+
 const api = {
   async signUp(input: { name: string; email: string; password: string; track: Track }) {
     const email = input.email.trim().toLowerCase()
+    await seedDemoAccounts()
     const users = readUsers()
     if (users.some((u) => u.email === email)) {
       throw new AuthError('email', 'An account with this email already exists in this browser. Sign in instead.')
@@ -214,6 +244,7 @@ const api = {
 
   async signIn(input: { email: string; password: string }) {
     const email = input.email.trim().toLowerCase()
+    await seedDemoAccounts()
     const users = readUsers()
     const user = users.find((u) => u.email === email)
     // Same message for both cases so the form does not reveal which emails exist.
