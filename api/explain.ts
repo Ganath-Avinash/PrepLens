@@ -28,6 +28,25 @@ const SYSTEM = `You are a patient tutor inside a tool that animates how Python a
 Explain what is happening at the CURRENT step in plain English, in at most 3 short sentences. Name the variable values involved. If the student asked a question, answer it directly first.
 No markdown, no code blocks, no greetings. Do not repeat the whole program.`
 
+let cachedModel: { name: string; at: number } | null = null
+
+/** Gemini model names change often, so ask the API which ones this key can use and take the newest plain Flash. */
+async function geminiModel(key: string): Promise<string> {
+  if (process.env.GEMINI_MODEL) return process.env.GEMINI_MODEL
+  if (cachedModel && Date.now() - cachedModel.at < 3_600_000) return cachedModel.name
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } })
+  if (!r.ok) throw new Error(`models ${r.status}`)
+  const data = (await r.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] }
+  const ok = (data.models ?? []).filter((m) => m.supportedGenerationMethods?.includes('generateContent')).map((m) => m.name.replace('models/', ''))
+  const version = (n: string) => Number(/gemini-(\d+(?:\.\d+)?)/.exec(n)?.[1] ?? 0)
+  const plain = ok.filter((n) => /^gemini-[\d.]+-flash$/.test(n)).sort((a, b) => version(b) - version(a))
+  const loose = ok.filter((n) => /flash/.test(n) && !/lite|image|tts|live|audio|thinking|exp/.test(n)).sort((a, b) => version(b) - version(a))
+  const name = plain[0] ?? loose[0] ?? ok[0]
+  if (!name) throw new Error('no model')
+  cachedModel = { name, at: Date.now() }
+  return name
+}
+
 /** Log what the provider said (never the key) so a bad key or model name shows up in Vercel's runtime logs. */
 async function fail(res: Res, provider: string, r: Response) {
   const body = (await r.text().catch(() => '')).slice(0, 300)
@@ -56,14 +75,14 @@ export default async function handler(req: Req, res: Res) {
   try {
     let text = ''
     if (gemini) {
-      const model = process.env.GEMINI_MODEL ?? 'gemini-2.5-flash'
+      const model = await geminiModel(gemini)
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-goog-api-key': gemini },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM }] },
           contents: [{ role: 'user', parts: [{ text: user }] }],
-          generationConfig: { maxOutputTokens: 400, thinkingConfig: { thinkingBudget: 0 } },
+          generationConfig: { maxOutputTokens: 800 },
         }),
       })
       if (!r.ok) return fail(res, 'gemini', r)
