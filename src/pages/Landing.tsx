@@ -4,6 +4,7 @@ import { Database, Footprints, Layers, Undo2 } from 'lucide-react'
 import { Logo } from '../components/Brand'
 import { TraceDemo } from '../components/TraceDemo'
 import { SqlStagesDemo } from '../components/SqlStagesDemo'
+import { Pricing } from '../components/Pricing'
 import { btn } from '../components/ui'
 import { lessons } from '../data/lessons'
 import { useAuth } from '../lib/auth'
@@ -37,7 +38,8 @@ export default function Landing() {
                   Try the visualizer
                 </Link>
               </div>
-              <p className="mt-5 text-sm text-ink-3">Runs in your browser. Nothing to install.</p>
+              <p className="mt-5 text-sm text-ink-3">Runs in your browser, with nothing to install.</p>
+              <p className="mt-1 text-sm text-ink-3">Best experienced on a laptop or tablet, or a larger screen.</p>
             </div>
             <TraceDemo />
           </div>
@@ -143,6 +145,8 @@ export default function Landing() {
           </div>
         </section>
 
+        <Pricing />
+
         {/* ---------- Closing call to action ---------- */}
         <section>
           <div className="mx-auto max-w-6xl px-5 py-24 text-center">
@@ -191,6 +195,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           <a href="/#how" className={btn.ghost}>How it works</a>
           <a href="/#sql" className={btn.ghost}>SQL</a>
           <a href="/#lessons" className={btn.ghost}>Lessons</a>
+          <a href="/#plans" className={btn.ghost}>Plans</a>
         </nav>
         <div className="flex items-center gap-1.5">
           {signedIn ? (

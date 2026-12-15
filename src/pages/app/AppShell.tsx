@@ -5,6 +5,7 @@ import type { LucideIcon } from 'lucide-react'
 import { BookOpen, Bookmark, Briefcase, BriefcaseBusiness, Bug, Code2, Database, LayoutDashboard, LibraryBig, LogOut, Menu, RotateCcw, UserRound, X } from 'lucide-react'
 import { Logo } from '../../components/Brand'
 import { isGuest, useAuth } from '../../lib/auth'
+import { usePlan } from '../../lib/plans'
 import { PageErrorBoundary, PageLoading } from '../../components/PageLoading'
 
 const NAV_GROUPS: { label: string | null; items: { to: string; label: string; icon: LucideIcon; end?: boolean }[] }[] = [
@@ -79,7 +80,7 @@ export default function AppShell() {
   }, [open])
 
   const nav = (
-    <nav aria-label="App" className="flex flex-col gap-4">
+    <nav aria-label="App" className="flex flex-col gap-3.5">
       {NAV_GROUPS.map((g, gi) => (
         <div key={gi} className="flex flex-col gap-0.5">
           {g.label && <p className="px-3 pb-1 text-xs font-semibold text-ink-3">{g.label}</p>}
@@ -104,33 +105,38 @@ export default function AppShell() {
     </nav>
   )
 
+  const plan = usePlan()
   const footer = (
-    <div className="border-t border-line pt-4">
+    <div className="shrink-0 border-t border-line pt-3">
       <div className="flex items-center gap-3 px-1">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mark font-bold text-mark-ink" aria-hidden="true">
           {user?.name.charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{user?.name}</p>
-          <p className="truncate text-xs text-ink-3">{isGuest(user) ? 'Guest session' : user?.email}</p>
+          <p className="truncate text-xs text-ink-3">
+            <span className="font-medium text-ink-2">{plan.name} plan</span>
+            {!isGuest(user) && user?.email ? ` · ${user.email}` : ''}
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={() => {
+            signOutState.toLanding = true
+            signOut()
+          }}
+          className="grid size-9 shrink-0 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
+          aria-label={isGuest(user) ? 'Leave guest session' : 'Sign out'}
+          title={isGuest(user) ? 'Leave guest session' : 'Sign out'}
+        >
+          <LogOut className="size-[18px]" aria-hidden="true" />
+        </button>
       </div>
-      {isGuest(user) && (
-        <Link to="/signup" className="mt-3 block rounded-lg bg-paper-2 px-3 py-2 text-sm text-ink-2 hover:text-ink">
-          Create an account to save your progress.
+      {plan.plan !== 'pro' && (
+        <Link to={isGuest(user) ? '/signup' : '/#plans'} className="mt-2.5 block rounded-lg bg-paper-2 px-3 py-2 text-[13px] text-ink-2 hover:text-ink">
+          {isGuest(user) ? 'Create a free account to save your progress.' : 'See what Pro adds.'}
         </Link>
       )}
-      <button
-        type="button"
-        onClick={() => {
-          signOutState.toLanding = true
-          signOut()
-        }}
-        className="mt-3 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[15px] text-ink-2 hover:bg-paper-2 hover:text-ink"
-      >
-        <LogOut className="size-[18px]" aria-hidden="true" />
-        {isGuest(user) ? 'Leave guest session' : 'Sign out'}
-      </button>
     </div>
   )
 
@@ -140,13 +146,11 @@ export default function AppShell() {
         Skip to content
       </a>
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col justify-between border-r border-line bg-surface px-4 py-5 lg:flex">
-        <div className="flex flex-col gap-8">
-          <div className="px-1">
-            <Logo to="/app" />
-          </div>
-          {nav}
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r border-line bg-surface px-4 py-5 lg:flex">
+        <div className="shrink-0 px-1">
+          <Logo to="/app" />
         </div>
+        <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">{nav}</div>
         {footer}
       </aside>
 
@@ -167,8 +171,8 @@ export default function AppShell() {
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" tabIndex={-1} className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} aria-label="Close menu" />
-          <div className="absolute inset-y-0 left-0 flex w-72 flex-col justify-between bg-surface px-4 py-5 shadow-xl">
-            <div className="flex flex-col gap-6">
+          <div className="absolute inset-y-0 left-0 flex w-72 flex-col gap-4 bg-surface px-4 py-5 shadow-xl">
+            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
               <div className="flex items-center justify-between px-1">
                 <Logo to="/app" />
                 <button

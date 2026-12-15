@@ -5,13 +5,24 @@ import { PageHeader } from '../AppShell'
 import { btn } from '../../../components/ui'
 import { Quiz } from '../../../components/Quiz'
 import { lessonBySlug } from '../../../data/lessons'
-import { useAuth } from '../../../lib/auth'
+import { isGuest, useAuth } from '../../../lib/auth'
+import { PlanNote } from '../../../components/PlanNote'
 import { INTERVALS, questionFor, recordReview } from '../../../progress/revision'
 import { useRevision } from '../../../progress/useRevision'
 
 export default function Revision() {
   const { user } = useAuth()
   if (!user) return null
+  if (isGuest(user)) {
+    return (
+      <>
+        <PageHeader title="Revision" description="Quiz questions you missed come back here after 1, 3 and 7 days." />
+        <div className="px-5 py-6 sm:px-8">
+          <PlanNote plan="guest">The revision queue needs an account, so your missed questions can be remembered.</PlanNote>
+        </div>
+      </>
+    )
+  }
   return <RevisionFor userId={user.id} />
 }
 

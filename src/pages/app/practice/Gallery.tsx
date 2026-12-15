@@ -96,9 +96,9 @@ export default function Gallery() {
         </div>
 
         {shown.length ? (
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-3">
             {shown.map((c) => (
-              <li key={c.key}>
+              <li key={c.key} className="min-w-0">
                 <Card item={c} done={c.kind === 'lesson' && done.has(c.key.slice(7))} />
               </li>
             ))}

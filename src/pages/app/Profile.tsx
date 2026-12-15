@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { usePlan } from '../../lib/plans'
 import { PageHeader } from './AppShell'
 import { btn, field } from '../../components/ui'
 import { isGuest, useAuth } from '../../lib/auth'
@@ -58,6 +59,7 @@ export default function Profile() {
   return (
     <>
       <PageHeader title="Profile" description="Your details and learning preferences." />
+      <PlanBadgeRow />
       <form onSubmit={onSubmit} noValidate className="flex max-w-xl flex-col gap-5 px-5 py-8 sm:px-8">
         <TextField label="Name" value={name} onChange={(e) => { setName(e.target.value); setSaved(false) }} error={error} autoComplete="name" />
         <TextField label="Email" value={user.email} readOnly disabled hint="Email cannot be changed in this demo." />
@@ -85,5 +87,18 @@ export default function Profile() {
       </form>
       <ProgressPanel userId={user.id} />
     </>
+  )
+}
+
+function PlanBadgeRow() {
+  const { name, plan } = usePlan()
+  return (
+    <div className="px-5 pt-5 sm:px-8">
+      <p className="inline-flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-2.5 text-[15px]">
+        <span className="text-ink-3">Your plan</span>
+        <span className="font-semibold">{name}</span>
+        {plan !== 'pro' && <Link to="/#plans" className="text-trace hover:underline">Compare plans</Link>}
+      </p>
+    </div>
   )
 }

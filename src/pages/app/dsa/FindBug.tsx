@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bug, Check, CircleX, Play } from 'lucide-react'
+import { Bug, Check, CircleX, Lock, Play } from 'lucide-react'
 import { PageHeader } from '../AppShell'
 import { CodeLines } from '../../../components/CodeLines'
 import { btn } from '../../../components/ui'
 import { bugs } from '../../../data/bugs'
 import { encodeCode } from '../../../lib/share'
+import { usePlan } from '../../../lib/plans'
+import { PlanNote } from '../../../components/PlanNote'
 
 const KEY = 'ypb-bugs-solved'
 
@@ -23,7 +25,9 @@ export default function FindBug() {
   const [index, setIndex] = useState(0)
   const [phase, setPhase] = useState<Phase>({ kind: 'guessing', picked: null })
   const [solved, setSolved] = useState<string[]>(loadSolved)
+  const { plan, limits } = usePlan()
   const bug = bugs[index]
+  const locked = index >= limits.bugs
   const checked = phase.kind === 'checked'
 
   function go(i: number) {
@@ -62,12 +66,17 @@ export default function FindBug() {
                 i === index ? 'border-trace bg-trace/10 font-semibold text-ink' : 'border-line bg-surface text-ink-2 hover:border-ink-3 hover:text-ink'
               }`}
             >
-              {solved.includes(b.id) ? <Check className="size-4 shrink-0 text-keep" aria-label="Found" /> : <Bug className="size-4 shrink-0 text-ink-3" aria-hidden="true" />}
+              {i >= limits.bugs ? <Lock className="size-4 shrink-0 text-ink-3" aria-label="Locked" /> : solved.includes(b.id) ? <Check className="size-4 shrink-0 text-keep" aria-label="Found" /> : <Bug className="size-4 shrink-0 text-ink-3" aria-hidden="true" />}
               <span>{i + 1}. {b.title}</span>
             </button>
           ))}
         </nav>
 
+        {locked ? (
+          <section aria-label={bug.title} className="flex min-w-0 flex-col gap-4">
+            <PlanNote plan={plan}>{`This program is not in your plan. The ${plan === 'guest' ? 'Guest' : 'current'} plan includes the first ${limits.bugs}.`}</PlanNote>
+          </section>
+        ) : (
         <section aria-label={bug.title} className="flex min-w-0 flex-col gap-4">
           <div className="rounded-2xl border border-line bg-surface p-5">
             <h2 className="text-lg font-semibold">{bug.title}</h2>
@@ -117,6 +126,7 @@ export default function FindBug() {
             </div>
           )}
         </section>
+        )}
       </div>
     </>
   )

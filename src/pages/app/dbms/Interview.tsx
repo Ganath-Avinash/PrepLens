@@ -5,6 +5,8 @@ import { PageHeader } from '../AppShell'
 import { btn, field } from '../../../components/ui'
 import { CodeLines } from '../../../components/CodeLines'
 import { encodeCode } from '../../../lib/share'
+import { usePlan } from '../../../lib/plans'
+import { PlanNote } from '../../../components/PlanNote'
 import { COMPANY_SCHEMA } from '../../../engine/sql/seed'
 import { interviewCategories, interviewQuestions } from '../../../data/sqlInterview'
 import type { InterviewCategory, InterviewQuestion } from '../../../data/sqlInterview'
@@ -26,6 +28,7 @@ export default function SqlInterview() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<InterviewCategory | 'All'>('All')
   const [open, setOpen] = useState<string | null>(null)
+  const { plan, limits } = usePlan()
 
   const words = search.toLowerCase().split(/\s+/).filter(Boolean)
   const shown = interviewQuestions.filter((q) => {
@@ -75,10 +78,15 @@ export default function SqlInterview() {
         </div>
 
         <ul className="mt-4 flex flex-col gap-3">
-          {shown.map((q) => (
+          {shown.slice(0, limits.interview).map((q) => (
             <QuestionCard key={q.id} q={q} open={open === q.id} onToggle={() => setOpen(open === q.id ? null : q.id)} />
           ))}
         </ul>
+        {shown.length > limits.interview && (
+          <div className="mt-4">
+            <PlanNote plan={plan}>{`${shown.length - limits.interview} more questions are on a higher plan.`}</PlanNote>
+          </div>
+        )}
         {!shown.length && <p className="mt-8 text-center text-ink-3">No question matches. Try another word or topic.</p>}
       </div>
     </>
