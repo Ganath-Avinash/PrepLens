@@ -5,6 +5,7 @@ import { PageHeader } from '../AppShell'
 import { btn } from '../../../components/ui'
 import { CodeEditor } from '../../../components/CodeEditor'
 import type { CodeEditorHandle } from '../../../components/CodeEditor'
+import { ReadAloud } from '../../../components/ReadAloud'
 import { StageTable } from '../../../components/StageTable'
 import { PlayerBar } from '../../../engine/player/PlayerBar'
 import { usePlayer } from '../../../engine/player/usePlayer'
@@ -171,6 +172,7 @@ export default function DbmsPlayground() {
                 </div>
               </div>
               <PlayerBar player={player} unit="Stage" />
+              <ReadAloud text={`${stage.name}. ${stage.explanation}`} />
             </section>
           )}
         </div>
