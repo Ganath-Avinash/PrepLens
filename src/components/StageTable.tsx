@@ -121,7 +121,7 @@ function useReducedMotion() {
   return reduced
 }
 
-const BAND = ['var(--trace)', 'var(--mark)', 'var(--keep)', 'var(--drop)']
+const BAND = ['var(--trace)', 'var(--mark)', 'var(--keep)', 'var(--ink-3)']
 
 export function StageTable({ stage }: { stage: SqlStage }) {
   const reduced = useReducedMotion()

@@ -55,6 +55,8 @@ export type SqlStageName =
   | 'SUBQUERY' | 'WITH'
   /** Set operators that combine the results of two SELECTs. */
   | 'UNION' | 'UNION ALL' | 'INTERSECT' | 'EXCEPT'
+  /** Window functions (OVER), and the rounds of a WITH RECURSIVE block. */
+  | 'WINDOW' | 'RECURSE'
 
 export type SqlCell = string | number | null
 

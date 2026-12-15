@@ -13,10 +13,11 @@ import { StageTable } from '../../../components/StageTable'
 import { PlayerBar } from '../../../engine/player/PlayerBar'
 import { usePlayer } from '../../../engine/player/usePlayer'
 import { freshDb, loadSql } from '../../../engine/sql/db'
-import { SCHEMA } from '../../../engine/sql/seed'
+import { DATASETS } from '../../../engine/sql/seed'
+import type { DatasetId } from '../../../engine/sql/seed'
 import { runQuery } from '../../../engine/sql/stages'
 import { recordRun } from '../../../progress/store'
-import { sqlExamples } from '../../../data/sqlExamples'
+import { sqlExampleGroups, sqlExamples } from '../../../data/sqlExamples'
 import { lessonBySlug } from '../../../data/lessons'
 import type { SqlRun } from '../../../types/trace'
 
@@ -26,6 +27,13 @@ export default function DbmsPlayground() {
   const [params] = useSearchParams()
   const fromLesson = lessonBySlug(params.get('lesson') ?? undefined)
   const [query, setQuery] = useState(decodeCode(params.get('code')) ?? fromLesson?.starter ?? sqlExamples[0].sql)
+  const asked = params.get('db')
+  const [dataset, setDataset] = useState<DatasetId>(asked === 'company' || asked === 'school' ? asked : (fromLesson?.db ?? 'school'))
+  const datasetRef = useRef(dataset)
+  const pickDataset = (d: DatasetId) => {
+    datasetRef.current = d
+    setDataset(d)
+  }
   const [run, setRun] = useState<SqlRun | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -34,8 +42,8 @@ export default function DbmsPlayground() {
   const player = usePlayer(stages.length)
 
   const execute = useCallback(
-    async (sql: string, count = true) => {
-      const db = await freshDb() // every run starts from the original sample data
+    async (sql: string, count = true, data: DatasetId = datasetRef.current) => {
+      const db = await freshDb(DATASETS[data].seed) // every run starts from the original sample data
       try {
         setRun(runQuery(db, sql))
         if (count) recordRun('sql')
@@ -67,7 +75,7 @@ export default function DbmsPlayground() {
     <div className="flex min-h-dvh flex-col">
       <PageHeader
         title="SQL playground"
-        description="Write a query on the sample school database, then step through how it runs, clause by clause."
+        description="Write a query on a sample database, then step through how it runs, clause by clause."
         actions={
           <>
             <label className="sr-only" htmlFor="sql-example">Load an example</label>
@@ -78,17 +86,25 @@ export default function DbmsPlayground() {
               onChange={(e) => {
                 const ex = sqlExamples.find((x) => x.id === e.target.value)
                 if (ex) {
+                  const data = ex.db ?? 'school'
+                  pickDataset(data)
                   setQuery(ex.sql)
-                  execute(ex.sql)
+                  execute(ex.sql, true, data)
                 }
               }}
             >
               <option value="" disabled>Load an example</option>
-              {sqlExamples.map((ex) => (
-                <option key={ex.id} value={ex.id}>{ex.label}</option>
+              {sqlExampleGroups.map((g) => (
+                <optgroup key={g} label={g}>
+                  {sqlExamples
+                    .filter((ex) => ex.group === g)
+                    .map((ex) => (
+                      <option key={ex.id} value={ex.id}>{ex.label}</option>
+                    ))}
+                </optgroup>
               ))}
             </select>
-            <ShareButton path="/app/dbms/playground" code={query} />
+            <ShareButton path={`/app/dbms/playground?db=${dataset}`} code={query} />
             <button type="button" className={btn.primary} onClick={() => execute(query)} disabled={loading}>
               {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
               Run query
@@ -100,9 +116,26 @@ export default function DbmsPlayground() {
       <div className="grid gap-4 px-5 py-5 sm:px-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
         {/* Tables: click a name to put it in the query */}
         <aside aria-label="Database tables" className="order-last rounded-2xl border border-line bg-surface p-4 lg:order-none lg:self-start">
-          <h2 className="mb-3 text-sm font-semibold">Tables</h2>
+          <h2 className="mb-2 text-sm font-semibold">Tables</h2>
+          <div role="radiogroup" aria-label="Sample database" className="mb-3 inline-flex rounded-lg border border-line bg-paper-2 p-0.5 text-[13px]">
+            {(Object.keys(DATASETS) as DatasetId[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={dataset === id}
+                onClick={() => {
+                  pickDataset(id)
+                  execute(query, false, id)
+                }}
+                className={`rounded-md px-2.5 py-1 font-medium ${dataset === id ? 'bg-surface text-ink shadow-sm' : 'text-ink-3 hover:text-ink'}`}
+              >
+                {DATASETS[id].label}
+              </button>
+            ))}
+          </div>
           <ul className="flex flex-col gap-4">
-            {SCHEMA.map((t) => (
+            {DATASETS[dataset].schema.map((t) => (
               <li key={t.table}>
                 <button type="button" onClick={() => insertText(t.table)} className="flex items-center gap-2 font-mono text-[13px] font-semibold hover:text-trace" title={`Insert ${t.table}`}>
                   <Table2 className="size-4 text-trace" aria-hidden="true" />

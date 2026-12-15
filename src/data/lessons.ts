@@ -1,4 +1,5 @@
 import { dbmsLessons } from './dbmsLessons'
+import { sqlAdvancedLessons } from './sqlAdvancedLessons'
 import { dsaIntroLessons, dsaLessons } from './dsaLessons'
 
 export type LessonTrack = 'python' | 'sql'
@@ -13,6 +14,8 @@ export interface Lesson {
   outcomes: string[]
   /** Starter code loaded into the visualizer for the "try it" step. */
   starter: string
+  /** SQL lessons: which sample database the starter runs on (default: school). */
+  db?: 'school' | 'company'
 }
 
 export const lessons: Lesson[] = [
@@ -132,6 +135,7 @@ SET score = score - 10
 WHERE id = 1;`,
   },
   ...dbmsLessons,
+  ...sqlAdvancedLessons,
 ]
 
 export function lessonBySlug(slug: string | undefined) {
