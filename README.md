@@ -80,7 +80,7 @@ Built for the **iQOO hackathon (December 2026)**.
 | **Guided lessons** | 19 lessons with animations and quizzes. DSA: Big-O, binary search, linked lists, recursion, stacks and queues, sorting, merge sort, hash maps, graph search. DBMS: CRUD, ACID, filtering, joins, `GROUP BY`, keys, aggregates, subqueries, normalization, indexes. |
 | **Share links** | The code travels in the URL, so a link opens exactly your program. No server, no account. |
 | **Progress and streaks** | Lesson completion, a daily practice streak and weekly activity, saved per user in the browser. |
-| **Accounts or guest mode** | Sign up, sign in, or continue as a guest. |
+| **Accounts or guest mode** | Sign up, sign in, or continue as a guest. Accounts and progress live in this browser's `localStorage` only (no server), so they do not sync across browsers or devices. |
 | **Accessible and responsive** | Light and dark themes, visible keyboard focus, reduced-motion support, works on phones. |
 
 ## How it works
@@ -206,7 +206,7 @@ Cool graph-paper background, navy ink, blue for actions, and **highlighter yello
 
 ## Authentication (demo)
 
-Accounts are stored in `localStorage` with SHA-256 hashed passwords. This is **not real security**. To move to a backend, replace the `api` object in [`src/lib/auth.tsx`](src/lib/auth.tsx); the rest of the app only uses `useAuth()`.
+Accounts and progress are stored in this browser's `localStorage` only (no server). They do not sync across browsers or devices. Passwords are SHA-256 hashed, which is **not real security**. To move to a backend, replace the `api` object in [`src/lib/auth.tsx`](src/lib/auth.tsx); the rest of the app only uses `useAuth()`.
 
 ## Deploy
 
