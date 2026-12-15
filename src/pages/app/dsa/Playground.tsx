@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { AlertCircle, Loader2, Pencil, Play } from 'lucide-react'
+import { AlertCircle, Loader2, Pencil, Play, Volume2, VolumeX } from 'lucide-react'
 import { PageHeader } from '../AppShell'
 import { btn } from '../../../components/ui'
 import { CodeEditor } from '../../../components/CodeEditor'
 import type { CodeEditorHandle } from '../../../components/CodeEditor'
 import { CodeLines } from '../../../components/CodeLines'
+import { ArrayView } from '../../../components/ArrayView'
+import { canSpeak, speak, stopSpeaking } from '../../../lib/speak'
 import { StructureView } from '../../../components/StructureView'
 import { FramesPanel, ObjectsPanel, OutputPanel } from '../../../components/TracePanels'
 import { PlayerBar } from '../../../engine/player/PlayerBar'
@@ -29,6 +31,7 @@ export default function DsaPlayground() {
   const steps = trace?.steps ?? []
   const player = usePlayer(steps.length, 1100)
   const editor = useRef<CodeEditorHandle>(null)
+  const [voice, setVoice] = useState(false)
 
   // Start downloading Python as soon as the page opens, so Visualize feels instant later.
   useEffect(() => {
@@ -39,6 +42,12 @@ export default function DsaPlayground() {
   const lines = useMemo(() => (trace ? trace.code.split('\n') : []), [trace])
   const step = steps[player.index]
   const prev = steps[player.index - 1]
+
+  const say = step ? narrate(prev, step, lines) : ''
+  useEffect(() => {
+    if (voice && say) speak(say)
+  }, [voice, say])
+  useEffect(() => () => stopSpeaking(), [])
 
   async function visualize() {
     setRunning(true)
@@ -135,9 +144,20 @@ export default function DsaPlayground() {
             )}
           </div>
           {stepping && <PlayerBar player={player} />}
+          {stepping && canSpeak && (
+            <button
+              type="button"
+              aria-pressed={voice}
+              onClick={() => { if (voice) stopSpeaking(); setVoice(!voice) }}
+              className="flex items-center gap-2 self-start rounded-lg border border-line px-3 py-1.5 text-sm text-ink-2 hover:text-ink aria-pressed:border-ink aria-pressed:text-ink"
+            >
+              {voice ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
+              {voice ? 'Reading aloud' : 'Read aloud'}
+            </button>
+          )}
           {stepping && step && (
             <p className="border-l-2 border-mark pl-3 text-[15px] leading-snug text-ink" aria-live="polite">
-              {narrate(prev, step, lines)}
+              {say}
             </p>
           )}
         </section>
@@ -146,6 +166,7 @@ export default function DsaPlayground() {
         <div className="flex min-w-0 flex-col gap-4">
           {stepping && step ? (
             <>
+              <ArrayView step={step} prev={prev} />
               <StructureView step={step} />
               <FramesPanel step={step} prev={prev} />
               <ObjectsPanel step={step} />
