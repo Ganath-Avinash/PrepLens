@@ -1,6 +1,7 @@
 import type { QuizQuestion } from '../components/Quiz'
 import type { SqlSceneStep } from '../components/SqlScene'
 import { dbmsContent } from './dbmsLessons'
+import { dsaContent } from './dsaLessons'
 
 export interface LessonContent {
   /** Short explanation paragraphs shown before the animation. */
@@ -94,4 +95,5 @@ export const lessonContent: Record<string, LessonContent> = {
     ],
   },
   ...dbmsContent,
+  ...dsaContent,
 }

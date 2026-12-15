@@ -121,7 +121,15 @@ export default function DsaPlayground() {
             Loading Python. This takes a few seconds the first time, then it is cached.
           </p>
         )}
-        {engine === 'failed' && <Problem>Python could not load. Check your internet connection and reload the page.</Problem>}
+        {engine === 'failed' && (
+          <Problem>
+            Python could not load. Check your internet connection, then{' '}
+            <button type="button" onClick={() => window.location.reload()} className="font-semibold text-trace underline underline-offset-2">
+              reload the page
+            </button>
+            .
+          </Problem>
+        )}
         {problem && <Problem>{problem}</Problem>}
         {trace?.truncated && <Problem tone="note">Stopped after {steps.length} steps. This usually means a loop that never ends. Showing everything up to that point.</Problem>}
         {trace?.error && steps.length > 0 && (

@@ -1,4 +1,5 @@
 import { dbmsLessons } from './dbmsLessons'
+import { dsaIntroLessons, dsaLessons } from './dsaLessons'
 
 export type LessonTrack = 'python' | 'sql'
 
@@ -15,6 +16,7 @@ export interface Lesson {
 }
 
 export const lessons: Lesson[] = [
+  ...dsaIntroLessons,
   {
     slug: 'binary-search',
     track: 'python',
@@ -68,6 +70,7 @@ print(prev.val)`,
 
 print(fact(4))`,
   },
+  ...dsaLessons,
   {
     slug: 'crud',
     track: 'sql',
