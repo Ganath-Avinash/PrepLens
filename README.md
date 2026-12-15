@@ -1,99 +1,139 @@
+<div align="center">
+
 # YourPrepBuddy
 
-Watch your code run, one line at a time.
+**Watch your code run, one line at a time.**
 
-YourPrepBuddy is a browser-based study tool for students preparing for exams and coding interviews. You step through **Python** and **SQL** and see every variable, every function call and every row change, instead of running the code in your head.
+A browser-based study tool that lets students step through Python and SQL and see every variable, function call and row change, instead of running code in their heads.
 
-- **Python visualizer**: paste any program, press Visualize, then step forward and back through it. Frames, heap objects and output are drawn at every step.
-- **SQL visualizer**: run a query on a sample school database and see the table after each clause, in the order SQL really executes it (FROM, WHERE, GROUP BY, SELECT, ORDER BY). Dropped rows stay visible, struck through.
-- **Guided lessons**: short explainers wrapped around the visualizers (binary search, linked lists, recursion, WHERE, joins, GROUP BY).
-- **AI tutor** (planned): explains the current step in plain words, grounded in the real trace.
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white)
 
-> Built for the iQOO hackathon, December 2026.
+[Live demo](#live-demo) · [Features](#features) · [Quick start](#quick-start) · [Architecture](#architecture) · [Roadmap](#roadmap)
 
-## Status
+</div>
+
+---
+
+## Why
+
+Most mistakes in exams and coding interviews come from guessing what a loop, a recursive call or a query does. Existing tools show either Python *or* SQL, and rarely explain *why* a step happened. YourPrepBuddy puts both in one place, with guided lessons and an AI tutor that is grounded in the real execution trace.
+
+Built for the **iQOO hackathon (December 2026)**.
+
+## Features
+
+| | Feature | What you get |
+| --- | --- | --- |
+| 🐍 | **Python visualizer** | Paste any program, step forward and back, scrub a timeline. See frames, local variables, heap objects and output at every step. |
+| 🗄️ | **SQL visualizer** | Run a query on a sample school database and see the table after each clause, in the order SQL really executes it. Dropped rows stay visible, struck through. |
+| 📚 | **Guided lessons** | Six short lessons (binary search, linked lists, recursion, WHERE, joins, GROUP BY): explain, try it in the visualizer, check. |
+| 🤖 | **AI tutor** | Explains the current step in plain words and hints at errors, based on the actual trace. |
+| 👤 | **Accounts and progress** | Sign up, sign in or continue as guest. Lesson progress is saved per user. |
+| 🌗 | **Light and dark themes** | Accessible contrast, visible keyboard focus, reduced-motion support, responsive down to phones. |
+
+### Status
 
 | Area | State |
 | --- | --- |
-| Landing page | Done, with a live binary-search trace and an interactive SQL stage demo |
-| Sign in / sign up | Done, client-side only (mock auth in `localStorage`), plus guest mode |
-| App shell, dashboard, lessons, profile | Done, lesson progress saved per user |
-| Python engine (Pyodide + `sys.settrace` in a Web Worker) | Placeholder screen, engine not wired yet |
-| SQL engine (sql.js, staged sub-queries) | Placeholder screen, engine not wired yet |
-| Monaco editor | Placeholder `<textarea>` for now |
-| AI tutor | Placeholder panel |
+| Landing page (live trace demo, SQL stage demo) | Done |
+| Sign in / sign up, guest mode (mock auth) | Done |
+| App shell, dashboard, lessons, profile | Done |
+| Python engine (Pyodide + `sys.settrace` in a Web Worker) | In progress |
+| SQL engine (sql.js, staged sub-queries) | In progress |
+| Monaco editor | Planned |
+| AI tutor | Planned |
 
-## Run it locally
+## Live demo
 
-Needs Node 20 or newer.
+Deployed on Vercel: _add the URL here once the first deploy is live._
+
+## Quick start
+
+Requires **Node 20+**.
 
 ```bash
+git clone https://github.com/Ganath-Avinash/YourPrepBuddy.git
+cd YourPrepBuddy
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # type-check and production build into dist/
-npm run lint     # oxlint
+npm run dev        # http://localhost:5173
 ```
 
-## Tech stack
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Lint with oxlint |
 
-React 19, TypeScript, Vite, Tailwind CSS v4, React Router, lucide-react icons. Planned: Monaco, Pyodide, sql.js.
+## Architecture
 
-## Project layout
+A static single-page app. Nothing runs on a server except (planned) one serverless function for the AI tutor.
+
+```
+Browser
+ ├─ React UI (pages, components)
+ ├─ Python engine   Pyodide in a Web Worker, sys.settrace  ──▶ Trace
+ ├─ SQL engine      sql.js (SQLite WASM), staged queries   ──▶ SqlRun
+ └─ AI tutor        one serverless function, canned-hint fallback
+```
+
+The UI and the engines meet at [`src/types/trace.ts`](src/types/trace.ts):
+
+- **`Trace`**: `steps[]`, each with the current line, call stack frames, heap objects and stdout. Capped at 1000 steps and 3 seconds.
+- **`SqlRun`**: `stages[]`, each with the clause, the intermediate table, dropped row indexes and a one-line explanation.
+
+### Project layout
 
 ```
 src/
-  App.tsx                 routes
-  index.css               design tokens (light + dark) and base styles
-  lib/
-    auth.tsx              mock auth: sign up, sign in, guest, profile updates
-    theme.tsx             light/dark theme, saved in localStorage
-    progress.ts           lesson completion per user
-  types/trace.ts          shared contracts: Trace / TraceStep (Python), SqlRun / SqlStage (SQL)
-  data/
-    lessons.ts            lesson catalogue and starter code
-    demo.ts               hand-written traces used by the landing page
-  components/
-    TraceDemo.tsx         step-through demo (code + array + variables + controls)
-    SqlStagesDemo.tsx     clickable SQL execution stages
-    CodeLines.tsx         read-only code listing with the running line highlighted
-    Brand.tsx, ui.ts      logo, theme toggle, shared button and field classes
+  App.tsx                  routes
+  index.css                design tokens (light + dark)
+  lib/                     auth (mock), theme, lesson progress
+  types/trace.ts           engine contracts
+  data/                    lesson catalogue, demo traces
+  components/              TraceDemo, SqlStagesDemo, CodeLines, Brand, ui
   pages/
     Landing.tsx
-    auth/                 SignIn, SignUp, shared fields and validation
-    app/                  AppShell, Dashboard, PythonVisualizer, SqlVisualizer,
-                          Lessons, LessonView, Profile
-    NotFound.tsx
+    auth/                  SignIn, SignUp, form fields
+    app/                   AppShell, Dashboard, Python/SQL visualizers, Lessons, Profile
 ```
 
-## Routes
+### Routes
 
-| Path | Page | Needs sign-in |
+| Path | Page | Sign-in |
 | --- | --- | --- |
 | `/` | Landing | No |
-| `/signin`, `/signup` | Auth forms | No |
-| `/app` | Dashboard | Yes (guest allowed) |
-| `/app/python` | Python visualizer (`?lesson=<slug>` preloads code) | Yes |
-| `/app/sql` | SQL visualizer (`?lesson=<slug>` preloads query) | Yes |
-| `/app/lessons`, `/app/lessons/:slug` | Lesson list and lesson | Yes |
+| `/signin`, `/signup` | Auth | No |
+| `/app` | Dashboard | Yes (guest ok) |
+| `/app/python`, `/app/sql` | Visualizers (`?lesson=<slug>` preloads code) | Yes |
+| `/app/lessons`, `/app/lessons/:slug` | Lessons | Yes |
 | `/app/profile` | Profile | Yes |
 
 ## Design
 
-- **Palette**: cool graph-paper background (`--paper`), deep navy ink, a trace blue for actions, and highlighter yellow (`--mark`) used only for "the line running now". Green and coral mark SQL rows kept and dropped.
-- **Type**: Schibsted Grotesk for the interface, JetBrains Mono only for code (ligatures off, so `<=` reads the way students type it).
-- Light and dark themes, visible keyboard focus, reduced motion respected (the hero demo does not autoplay).
+Cool graph-paper background, navy ink, blue for actions, and **highlighter yellow reserved for the line that is running now**. Schibsted Grotesk for the interface, JetBrains Mono for code only (ligatures off, so `<=` reads the way students type it). Tokens live in [`src/index.css`](src/index.css); dark mode swaps the variables.
 
-## How auth works (for now)
+## Authentication (demo)
 
-Accounts are stored in `localStorage` under `ypb-users`, with SHA-256 hashed passwords; the session is `ypb-session`. This is a demo, not real security. To move to a real backend, replace the functions in the `api` object in `src/lib/auth.tsx`; the rest of the app only uses `useAuth()`.
+Accounts are stored in `localStorage` with SHA-256 hashed passwords. This is **not real security**. To move to a backend, replace the `api` object in [`src/lib/auth.tsx`](src/lib/auth.tsx); the rest of the app only uses `useAuth()`.
 
-## Wiring the engines
+## Deploy
 
-The UI and the engines meet at `src/types/trace.ts`:
-
-- The Python worker returns a `Trace` (`steps[]` with line, stack frames, heap objects and stdout). `PythonVisualizer` keeps an index into `steps` for the step controls.
-- The SQL engine returns a `SqlRun` (`stages[]`, each with the clause, the intermediate table, the dropped row indexes and a one-line explanation).
+The repo includes `vercel.json` (SPA rewrite). On Vercel: import the repo, framework preset **Vite**, build command `npm run build`, output directory `dist`. No environment variables are needed yet.
 
 ## Roadmap
 
-Accounts with a real backend, teacher dashboard, shareable links with code in the URL, an example gallery.
+- [x] Landing page, auth, app shell, lessons UI
+- [ ] Python tracer and object-graph renderer
+- [ ] SQL stage engine with row animations
+- [ ] Monaco editor
+- [ ] AI explain and hint function
+- [ ] Shareable links (code in the URL), example gallery
+- [ ] Real accounts, teacher dashboard
+
+## Team
+
+Built by a two-person team for the iQOO hackathon.
