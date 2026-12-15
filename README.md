@@ -267,7 +267,7 @@ The repository includes `vercel.json` with a single-page-app rewrite that leaves
 
 A deep night sky behind frosted-glass panels (with a lighter day sky for the light theme), navy ink, blue for actions, and highlighter yellow reserved for the line that is running now. Schibsted Grotesk is used for the interface and JetBrains Mono for code only, with ligatures off so `<=` reads the way students type it. Design tokens live in [`src/index.css`](src/index.css).
 
-## Roadmap
+## Roadmap and future work
 
 | Status | Item |
 | --- | --- |
@@ -281,6 +281,63 @@ A deep night sky behind frosted-glass panels (with a lighter day sky for the lig
 | Later | Graph and heap drawing |
 | Later | Java and C++ behind the same step player |
 | Later | Real accounts, payments and a teacher dashboard |
+
+### Security: what to improve next
+
+The prototype keeps accounts and plans in the browser, so the following are known limits, listed from most to least valuable.
+
+| Priority | Improvement | Why it matters |
+| --- | --- | --- |
+| 1 | Count Lens answers on the server (a small key-value store such as Upstash Redis) | The daily limit is currently counted in the browser, and the server rate limit is per instance. A server-side count protects the AI key from abuse. |
+| 2 | Real sign-in through a provider such as Supabase or Clerk | Replaces browser-stored passwords with hashed credentials, sessions, email verification and password reset. The app only talks to `useAuth()`, so the swap is contained. |
+| 3 | Store the plan on the server and check it in the API | Today anyone can edit local storage to claim Pro. A server-checked plan cannot be faked. |
+| 4 | Payments through Stripe or Razorpay, with a webhook that sets the plan | Turns the Pro plan into a real purchase. |
+| 5 | Bot protection on the AI endpoint, a monthly spend cap on the provider key, and a check of the security headers on the live deployment | Cheap safeguards against cost abuse. |
+
+### Product: what to build next
+
+- Python interview library with runnable examples of the most-asked patterns.
+- Timed exam mode and a sorting race.
+- Graph and heap drawing, and a recursion call-tree view.
+- Teacher dashboard: class codes, assigned lessons and progress per student.
+- More languages (Java, C++) behind the same step player.
+- Offline support as an installable app, since the engines already run in the browser.
+
+## Business evaluation
+
+This section is an honest estimate, not a forecast. The figures are assumptions based on typical freemium conversion rates, not measured data from this project.
+
+### Who pays and why
+
+The audience is engineering and computer-science students in India preparing for semester exams and placement interviews. They are a large group (several million), they are price-sensitive, and they already have free alternatives such as YouTube, Python Tutor and online SQL practice sites. PrepLens competes on one thing: showing every step of both Python and SQL in one place, with plain-English explanations.
+
+### Revenue estimate for a single year
+
+The Pro plan costs $3 a year. Payment fees take roughly 3 to 5 percent, and AI costs are small because the helper runs on a free or low-cost model tier.
+
+| Scenario | Registered users in year one | Free to Pro conversion | Paying users | Gross revenue | Rough take-home |
+| --- | --- | --- | --- | --- | --- |
+| Cautious | 2,000 | 2% | 40 | $120 | about $100 |
+| Realistic | 10,000 | 3% | 300 | $900 | about $800 |
+| Strong | 50,000 | 4% | 2,000 | $6,000 | about $5,400 |
+
+The cautious case assumes the app is shared within one or two colleges. The realistic case assumes steady word of mouth, college groups and a few social posts. The strong case assumes a placement season in which the tool is picked up widely, which is possible but not something to plan on.
+
+### Honest verdict
+
+- **As a subscription at $3 a year, this is a project, not a business.** Even the strong case earns about $5,000 a year, which does not pay for a person's time. The low price is a good way to prove demand, not to make a living.
+- **The product itself is worth more than the price suggests.** It is a complete, working, deployed learning tool with two language engines, a tutor, lessons, interview prep and a plan system. As a portfolio piece, a hackathon entry or the base for a larger product, that is valuable.
+- **The realistic route to meaningful revenue is selling to colleges and training institutes.** A licence at roughly $200 to $600 a year per institution, with the teacher dashboard, would mean about 50 colleges for $10,000 to $30,000 a year. That is harder to win (it needs sales effort and a track record) but it is where a tool like this can earn.
+- **A middle path is a higher price.** Raising the individual plan to $12 to $20 a year, with a larger paid feature set (full interview libraries, exam mode, saved history), would lift the realistic case to $4,000 to $10,000 a year before costs.
+
+### What the project is worth today
+
+| Aspect | Assessment |
+| --- | --- |
+| Technical value | High for a student project: in-browser Python and SQL tracing, a step player shared by both engines, and a clean architecture. |
+| Market value as a startup today | Low to modest. It has no users yet, no backend and no revenue, and the free alternatives are strong. |
+| Best near-term use | A hackathon and portfolio showcase, a free tool shared with classmates to gather real usage, and the starting point for a college licensing pilot. |
+| Biggest risk | Competing with free tools on price. Differentiation has to come from the depth of explanation and the interview library, not from the price. |
 
 ## Team
 
