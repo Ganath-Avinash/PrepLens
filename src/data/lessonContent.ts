@@ -1,11 +1,14 @@
 import type { QuizQuestion } from '../components/Quiz'
 import type { SqlSceneStep } from '../components/SqlScene'
+import { dbmsContent } from './dbmsLessons'
 import { dsaContent } from './dsaLessons'
 
 export interface LessonContent {
   /** Short explanation paragraphs shown before the animation. */
   intro?: string[]
-  scene?: 'crud' | 'acid'
+  scene?: 'crud' | 'acid' | 'join' | 'normalize' | 'index'
+  /** A step-through on the real SQL engine (see SqlScene), when no custom scene fits. */
+  sqlScene?: { title: string; seed: string; steps: SqlSceneStep[] }
   /** Term and one-line meaning, shown after the animation. */
   facts?: [string, string][]
   quiz?: QuizQuestion[]
@@ -85,17 +88,12 @@ export const lessonContent: Record<string, LessonContent> = {
       { q: 'Which clause does SQL run first?', options: ['SELECT', 'ORDER BY', 'FROM', 'WHERE'], answer: 2, why: 'SQL finds the table first, then filters rows, and only near the end picks columns.' },
     ],
   },
-  joins: {
-    quiz: [
-      { q: 'A student with no enrollments still shows up in the result of…', options: ['INNER JOIN', 'LEFT JOIN from students', 'Both', 'Neither'], answer: 1, why: 'LEFT JOIN keeps every row from the left table, filling the missing side with NULL.' },
-      { q: 'A student has 3 enrollments. How many rows does the join give for them?', options: ['1', '0', '3', '6'], answer: 2, why: 'A join makes one result row per matching pair, so the table can grow.' },
-    ],
-  },
   'group-by': {
     quiz: [
       { q: 'Which clause filters groups after GROUP BY?', options: ['WHERE', 'HAVING', 'LIMIT', 'ORDER BY'], answer: 1, why: 'WHERE filters rows before grouping. HAVING filters the groups.' },
       { q: 'SELECT city, COUNT(*) FROM students GROUP BY city gives one row per…', options: ['City', 'Student', 'Course', 'Column'], answer: 0, why: 'GROUP BY folds all rows with the same value into one group.' },
     ],
   },
+  ...dbmsContent,
   ...dsaContent,
 }
