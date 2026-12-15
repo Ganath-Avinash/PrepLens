@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { useEffect } from 'react'
+import { lazy, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, isGuest, useAuth } from './lib/auth'
 import { ThemeProvider } from './lib/theme'
@@ -7,13 +7,37 @@ import Landing from './pages/Landing'
 import SignIn from './pages/auth/SignIn'
 import SignUp from './pages/auth/SignUp'
 import AppShell, { RequireAuth } from './pages/app/AppShell'
-import Dashboard from './pages/app/Dashboard'
-import DsaPlayground from './pages/app/dsa/Playground'
-import DbmsPlayground from './pages/app/dbms/Playground'
-import Lessons from './pages/app/Lessons'
-import LessonView from './pages/app/LessonView'
-import Profile from './pages/app/Profile'
 import NotFound from './pages/NotFound'
+import { lessonBySlug } from './data/lessons'
+
+// App screens are split into their own chunks, so the landing page does not download the editor or engines.
+const Dashboard = lazy(() => import('./pages/app/Dashboard'))
+const DsaPlayground = lazy(() => import('./pages/app/dsa/Playground'))
+const DbmsPlayground = lazy(() => import('./pages/app/dbms/Playground'))
+const Lessons = lazy(() => import('./pages/app/Lessons'))
+const LessonView = lazy(() => import('./pages/app/LessonView'))
+const Profile = lazy(() => import('./pages/app/Profile'))
+
+const TITLES: Record<string, string> = {
+  '/': 'YourPrepBuddy: watch your code run',
+  '/signin': 'Sign in',
+  '/signup': 'Create an account',
+  '/app': 'Dashboard',
+  '/app/dsa/learn': 'DSA lessons',
+  '/app/dsa/playground': 'DSA playground',
+  '/app/dbms/learn': 'DBMS lessons',
+  '/app/dbms/playground': 'SQL playground',
+  '/app/lessons': 'Lessons',
+  '/app/profile': 'Profile',
+}
+
+function titleFor(pathname: string) {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (path === '/') return TITLES['/']
+  const lesson = path.startsWith('/app/lessons/') ? lessonBySlug(path.split('/')[3]) : undefined
+  const page = lesson?.title ?? TITLES[path] ?? 'Page not found'
+  return `${page} · YourPrepBuddy`
+}
 
 /** Scroll to top on navigation, but still honour #hash links on the landing page. */
 function ScrollManager() {
@@ -22,6 +46,9 @@ function ScrollManager() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
     else window.scrollTo(0, 0)
   }, [pathname, hash])
+  useEffect(() => {
+    document.title = titleFor(pathname)
+  }, [pathname])
   return null
 }
 

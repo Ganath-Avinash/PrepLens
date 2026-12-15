@@ -6,4 +6,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   worker: { format: 'es' },
   plugins: [react(), tailwindcss()],
+  // The Monaco editor chunk is large (~720 kB gzipped) but loads only on the playgrounds, after the page shows.
+  build: { chunkSizeWarningLimit: 3000 },
 })

@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { BookOpen, Code2, Database, LayoutDashboard, LogOut, Menu, UserRound, X } from 'lucide-react'
 import { Logo, ThemeToggle } from '../../components/Brand'
 import { isGuest, useAuth } from '../../lib/auth'
+import { PageErrorBoundary, PageLoading } from '../../components/PageLoading'
 
 const NAV_GROUPS: { label: string | null; items: { to: string; label: string; icon: LucideIcon; end?: boolean }[] }[] = [
   { label: null, items: [{ to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
@@ -37,6 +38,26 @@ export default function AppShell() {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+  const { pathname } = useLocation()
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+
+  // Mobile menu: focus moves into it, Escape closes it, the page behind does not scroll,
+  // and focus returns to the menu button afterwards.
+  useEffect(() => {
+    if (!open) return
+    closeButton.current?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const trigger = menuButton.current
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+      trigger?.focus()
+    }
+  }, [open])
 
   const nav = (
     <nav aria-label="App" className="flex flex-col gap-4">
@@ -97,6 +118,9 @@ export default function AppShell() {
 
   return (
     <div className="min-h-dvh bg-paper text-ink lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
+        Skip to content
+      </a>
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col justify-between border-r border-line bg-surface px-4 py-5 lg:flex">
         <div className="flex flex-col gap-8">
@@ -112,6 +136,7 @@ export default function AppShell() {
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface px-4 lg:hidden">
         <Logo to="/app" />
         <button
+          ref={menuButton}
           type="button"
           onClick={() => setOpen(true)}
           className="grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-paper-2"
@@ -123,12 +148,13 @@ export default function AppShell() {
       </header>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <button type="button" className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} aria-label="Close menu" />
+          <button type="button" tabIndex={-1} className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} aria-label="Close menu" />
           <div className="absolute inset-y-0 left-0 flex w-72 flex-col justify-between bg-surface px-4 py-5 shadow-xl">
             <div className="flex flex-col gap-6">
               <div className="flex items-center justify-between px-1">
                 <Logo to="/app" />
                 <button
+                  ref={closeButton}
                   type="button"
                   onClick={() => setOpen(false)}
                   className="grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-paper-2"
@@ -144,8 +170,12 @@ export default function AppShell() {
         </div>
       )}
 
-      <main id="main" className="min-w-0">
-        <Outlet />
+      <main id="main" tabIndex={-1} className="min-w-0 focus:outline-none">
+        <PageErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<PageLoading />}>
+            <Outlet />
+          </Suspense>
+        </PageErrorBoundary>
       </main>
     </div>
   )
