@@ -15,6 +15,7 @@ import { lessonBySlug } from './data/lessons'
 // App screens are split into their own chunks, so the landing page does not download the editor or engines.
 const Dashboard = lazy(() => import('./pages/app/Dashboard'))
 const DsaPlayground = lazy(() => import('./pages/app/dsa/Playground'))
+const FindBug = lazy(() => import('./pages/app/dsa/FindBug'))
 const DbmsPlayground = lazy(() => import('./pages/app/dbms/Playground'))
 const Lessons = lazy(() => import('./pages/app/Lessons'))
 const LessonView = lazy(() => import('./pages/app/LessonView'))
@@ -28,6 +29,7 @@ const TITLES: Record<string, string> = {
   '/app': 'Dashboard',
   '/app/dsa/learn': 'DSA lessons',
   '/app/dsa/playground': 'DSA playground',
+  '/app/dsa/bugs': 'Find the bug',
   '/app/dbms/learn': 'DBMS lessons',
   '/app/dbms/playground': 'SQL playground',
   '/app/lessons': 'Lessons',
@@ -85,6 +87,7 @@ export default function App() {
               <Route index element={<Dashboard />} />
               <Route path="dsa/learn" element={<Lessons track="python" />} />
               <Route path="dsa/playground" element={<DsaPlayground />} />
+              <Route path="dsa/bugs" element={<FindBug />} />
               <Route path="dbms/learn" element={<Lessons track="sql" />} />
               <Route path="dbms/playground" element={<DbmsPlayground />} />
               <Route path="python" element={<Navigate to="/app/dsa/playground" replace />} />
