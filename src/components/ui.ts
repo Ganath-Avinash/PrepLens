@@ -4,7 +4,7 @@ const base =
 
 export const btn = {
   primary: `${base} bg-trace px-4 py-2.5 text-[15px] text-trace-ink hover:bg-trace/90`,
-  ink: `${base} bg-ink px-4 py-2.5 text-[15px] text-paper hover:bg-ink/85`,
+  ink: `${base} bg-ink px-4 py-2.5 text-[15px] text-on-ink hover:bg-ink/85`,
   ghost: `${base} px-3 py-2 text-[15px] text-ink-2 hover:bg-paper-2 hover:text-ink`,
   outline: `${base} border border-line bg-surface px-4 py-2.5 text-[15px] text-ink hover:border-ink-3`,
   lg: 'px-5 py-3 text-base',

@@ -3,6 +3,8 @@ import { lazy, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, isGuest, useAuth } from './lib/auth'
 import { ThemeProvider } from './lib/theme'
+import { SkyBackground } from './components/SkyBackground'
+import { ThemeCord } from './components/ThemeCord'
 import Landing from './pages/Landing'
 import SignIn from './pages/auth/SignIn'
 import SignUp from './pages/auth/SignUp'
@@ -61,6 +63,8 @@ function GuestOnly({ children }: { children: ReactElement }) {
 export default function App() {
   return (
     <ThemeProvider>
+      <SkyBackground />
+      <ThemeCord />
       <AuthProvider>
         <BrowserRouter>
           <ScrollManager />

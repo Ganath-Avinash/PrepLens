@@ -9,7 +9,7 @@ if page is None:
 
 export default function NotFound({ inApp = false }: { inApp?: boolean }) {
   return (
-    <div className={`flex flex-col ${inApp ? 'px-5 py-16 sm:px-8' : 'min-h-dvh bg-paper px-5 py-6'}`}>
+    <div className={`flex flex-col ${inApp ? 'px-5 py-16 sm:px-8' : 'min-h-dvh px-5 py-6'}`}>
       {!inApp && <Logo />}
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
         <div className="overflow-hidden rounded-xl border border-line">

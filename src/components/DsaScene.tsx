@@ -66,7 +66,7 @@ export function DsaScene({ scenes }: { scenes: Scene[] }) {
               role="tab"
               aria-selected={i === pick}
               onClick={() => setPick(i)}
-              className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${i === pick ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink'}`}
+              className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${i === pick ? 'bg-ink text-on-ink' : 'text-ink-2 hover:text-ink'}`}
             >
               {s.label}
             </button>

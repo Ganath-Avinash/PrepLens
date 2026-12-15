@@ -41,7 +41,7 @@ export default function Lessons({ track }: { track?: LessonTrack }) {
               aria-checked={filter === f.value}
               onClick={() => setFilter(f.value)}
               className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                filter === f.value ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink'
+                filter === f.value ? 'bg-ink text-on-ink' : 'text-ink-2 hover:text-ink'
               }`}
             >
               {f.label}

@@ -29,7 +29,7 @@ export function ReadAloud({ text }: { text: string }) {
       </button>
       <div role="radiogroup" aria-label="Reading speed" className="flex rounded-lg border border-line p-0.5 text-sm">
         {SPEEDS.map((s, i) => (
-          <button key={s.label} type="button" role="radio" aria-checked={speed === i} onClick={() => setSpeed(i)} className={`rounded-md px-2.5 py-1 ${speed === i ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink'}`}>
+          <button key={s.label} type="button" role="radio" aria-checked={speed === i} onClick={() => setSpeed(i)} className={`rounded-md px-2.5 py-1 ${speed === i ? 'bg-ink text-on-ink' : 'text-ink-2 hover:text-ink'}`}>
             {s.label}
           </button>
         ))}

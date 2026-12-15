@@ -199,7 +199,7 @@ export default function DsaPlayground() {
               <AskAI kind="python" code={trace.code} context={`Line ${step.line}. ${say}`} stepKey={player.index} />
             </>
           ) : (
-            <div className="grid place-items-center rounded-2xl border border-dashed border-line px-6 py-16 text-center">
+            <div className="grid place-items-center rounded-2xl border border-dashed border-ink-3/50 bg-surface px-6 py-16 text-center">
               <p className="max-w-[38ch] text-ink-2">
                 Press <strong>Visualize</strong> to run your code. Frames, objects and output will appear here, one step at a time.
               </p>

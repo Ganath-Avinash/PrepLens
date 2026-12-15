@@ -12,41 +12,51 @@
   - keep / drop: SQL rows that survive or get filtered out
 */
 :root {
-  --paper: #eef1f6;
-  --paper-2: #e3e8f0;
-  --surface: #ffffff;
-  --ink: #152238;
-  --ink-2: #44526b;
-  --ink-3: #5a677e;
-  --line: #cfd7e3;
-  --trace: #3355e0;
+  /* Day sky: pale blue, with white glass panels and navy ink. */
+  --paper: rgba(255, 255, 255, 0.55);
+  --paper-2: rgba(21, 34, 70, 0.07);
+  --surface: rgba(255, 255, 255, 0.68);
+  --on-ink: #ffffff;
+  --ink: #12203a;
+  --ink-2: #33425f;
+  --ink-3: #4d5b76;
+  --line: rgba(21, 34, 70, 0.14);
+  --trace: #2c4bd6;
   --trace-ink: #ffffff;
   --mark: #ffd43b;
   --mark-ink: #152238;
-  --keep: #1a8a5f;
-  --drop: #c0391f;
+  --keep: #147a52;
+  --drop: #bb3a22;
   --code-bg: #152238;
   --code-ink: #dbe3f0;
   --code-dim: #8c99b2;
+  --sky-fallback: #dce5f9;
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 12px 32px -14px rgba(30, 50, 110, 0.28);
+  --pullcord-ink: rgba(21, 34, 56, 0.5);
 }
 
 .dark {
-  --paper: #0f1829;
-  --paper-2: #142036;
-  --surface: #17233a;
-  --ink: #e4eaf4;
-  --ink-2: #b3bfd3;
-  --ink-3: #8592a9;
-  --line: #2a3954;
-  --trace: #7d97ff;
-  --trace-ink: #0f1829;
+  /* Night sky: deep indigo glass over the moving gradient. */
+  --paper: rgba(8, 13, 32, 0.5);
+  --paper-2: rgba(255, 255, 255, 0.08);
+  --surface: rgba(12, 19, 44, 0.7);
+  --on-ink: #0b1226;
+  --ink: #f2f5fd;
+  --ink-2: #d0d9ee;
+  --ink-3: #a9b6d2;
+  --line: rgba(255, 255, 255, 0.15);
+  --trace: #9db1ff;
+  --trace-ink: #0b1226;
   --mark: #ffd43b;
   --mark-ink: #152238;
-  --keep: #45c48e;
-  --drop: #ff7a63;
+  --keep: #5ad3a0;
+  --drop: #ff8a73;
   --code-bg: #0a1220;
   --code-ink: #dbe3f0;
   --code-dim: #8794ad;
+  --sky-fallback: #33406e;
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 16px 40px -16px rgba(0, 0, 0, 0.55);
+  --pullcord-ink: rgba(255, 255, 255, 0.45);
 }
 
 @theme inline {
@@ -54,6 +64,7 @@
   --color-paper-2: var(--paper-2);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-line: var(--line);
@@ -72,7 +83,7 @@
 }
 
 html {
-  background: var(--paper);
+  background: var(--sky-fallback);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -122,4 +133,29 @@ body {
     animation-duration: 1.5s !important;
     animation-iteration-count: infinite !important;
   }
+}
+
+/* Glass: every panel blurs the sky behind it, which is what keeps text readable on a moving background. */
+.bg-surface {
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+}
+.bg-surface.rounded-2xl,
+.bg-surface.rounded-xl {
+  box-shadow: var(--glass-shadow);
+}
+/* A glass panel inside a glass panel should not blur twice. */
+.bg-surface .bg-surface {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .bg-surface { background: color-mix(in oklab, var(--surface) 100%, var(--sky-fallback)); }
+}
+
+/* Theme cord: hangs from the top edge, clear of the mobile menu button. */
+.theme-cord { --pullcord-top: 0px; --pullcord-right: 4.5rem; --pullcord-z: 45; }
+@media (min-width: 640px) {
+  .theme-cord { --pullcord-right: 1rem; }
 }

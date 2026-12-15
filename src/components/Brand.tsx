@@ -1,6 +1,4 @@
-import { Moon, Sun } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useTheme } from '../lib/theme'
 
 /** The mark is a tiny code listing with the running line highlighted. */
 export function LogoMark({ className = 'size-7' }: { className?: string }) {
@@ -21,21 +19,5 @@ export function Logo({ to = '/' }: { to?: string }) {
       <LogoMark />
       <span className="text-[17px]">YourPrepBuddy</span>
     </Link>
-  )
-}
-
-export function ThemeToggle() {
-  const { theme, toggle } = useTheme()
-  const dark = theme === 'dark'
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      className="grid size-9 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
-      aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
-      title={dark ? 'Light theme' : 'Dark theme'}
-    >
-      {dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
-    </button>
   )
 }
