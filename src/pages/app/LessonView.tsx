@@ -11,6 +11,7 @@ import { CodeLines } from '../../components/CodeLines'
 import { lessonBySlug, lessons } from '../../data/lessons'
 import { useAuth } from '../../lib/auth'
 import { getCompleted, setCompleted } from '../../lib/progress'
+import { recordQuiz } from '../../progress/store'
 import NotFound from '../NotFound'
 
 export default function LessonView() {
@@ -101,6 +102,7 @@ export default function LessonView() {
         <h2 className="mb-4 text-xl font-semibold">Check your understanding</h2>
         {content.quiz ? (
           <Quiz key={lesson.slug} questions={content.quiz} onComplete={(score) => {
+            recordQuiz(user.id, lesson.slug, score, content.quiz!.length)
             if (score === content.quiz!.length && !done) toggleDone()
           }} />
         ) : (

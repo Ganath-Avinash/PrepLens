@@ -6,6 +6,20 @@ import { btn, field } from '../../components/ui'
 import { isGuest, useAuth } from '../../lib/auth'
 import type { Track } from '../../lib/auth'
 import { TextField } from '../auth/fields'
+import { useProgress } from '../../progress/useProgress'
+import { RecentActivity, ResetProgress, StatsGrid } from '../../progress/widgets'
+
+function ProgressPanel({ userId }: { userId: string }) {
+  const progress = useProgress(userId)
+  return (
+    <section aria-labelledby="profile-stats" className="flex max-w-3xl flex-col gap-5 px-5 pb-10 sm:px-8">
+      <h2 id="profile-stats" className="border-t border-line pt-7 text-xl font-semibold">Your stats</h2>
+      <StatsGrid p={progress} />
+      <RecentActivity p={progress} limit={10} />
+      <ResetProgress userId={userId} />
+    </section>
+  )
+}
 
 export default function Profile() {
   const { user, updateProfile } = useAuth()
@@ -24,6 +38,7 @@ export default function Profile() {
           <p className="text-lg text-ink-2">You are using a guest session, so nothing is saved between visits.</p>
           <Link to="/signup" className={`${btn.primary} mt-5`}>Create a free account</Link>
         </div>
+        <ProgressPanel userId={user.id} />
       </>
     )
   }
@@ -68,6 +83,7 @@ export default function Profile() {
           Member since {new Date(user.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}
         </p>
       </form>
+      <ProgressPanel userId={user.id} />
     </>
   )
 }

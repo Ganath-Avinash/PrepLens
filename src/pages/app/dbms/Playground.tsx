@@ -14,6 +14,7 @@ import { usePlayer } from '../../../engine/player/usePlayer'
 import { freshDb, loadSql } from '../../../engine/sql/db'
 import { SCHEMA } from '../../../engine/sql/seed'
 import { runQuery } from '../../../engine/sql/stages'
+import { recordRun } from '../../../progress/store'
 import { sqlExamples } from '../../../data/sqlExamples'
 import { lessonBySlug } from '../../../data/lessons'
 import type { SqlRun } from '../../../types/trace'
@@ -32,10 +33,11 @@ export default function DbmsPlayground() {
   const player = usePlayer(stages.length)
 
   const execute = useCallback(
-    async (sql: string) => {
+    async (sql: string, count = true) => {
       const db = await freshDb() // every run starts from the original sample data
       try {
         setRun(runQuery(db, sql))
+        if (count) recordRun('sql')
         player.reset()
       } finally {
         db.close()
@@ -49,7 +51,7 @@ export default function DbmsPlayground() {
   const initial = useRef(query)
   useEffect(() => {
     loadSql()
-      .then(() => execute(initial.current))
+      .then(() => execute(initial.current, false))
       .catch(() => setLoadError('The SQL engine could not load. Check your connection and reload the page.'))
       .finally(() => setLoading(false))
   }, [execute])
