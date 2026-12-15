@@ -19,6 +19,7 @@ const DbmsPlayground = lazy(() => import('./pages/app/dbms/Playground'))
 const Lessons = lazy(() => import('./pages/app/Lessons'))
 const LessonView = lazy(() => import('./pages/app/LessonView'))
 const Profile = lazy(() => import('./pages/app/Profile'))
+const Gallery = lazy(() => import('./pages/app/practice/Gallery'))
 
 const TITLES: Record<string, string> = {
   '/': 'YourPrepBuddy: watch your code run',
@@ -31,6 +32,7 @@ const TITLES: Record<string, string> = {
   '/app/dbms/playground': 'SQL playground',
   '/app/lessons': 'Lessons',
   '/app/profile': 'Profile',
+  '/app/gallery': 'Example gallery',
 }
 
 function titleFor(pathname: string) {
@@ -90,6 +92,7 @@ export default function App() {
               <Route path="lessons" element={<Lessons />} />
               <Route path="lessons/:slug" element={<LessonView />} />
               <Route path="profile" element={<Profile />} />
+              <Route path="gallery" element={<Gallery />} />
               <Route path="*" element={<NotFound inApp />} />
             </Route>
             <Route path="*" element={<NotFound />} />
