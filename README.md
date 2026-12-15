@@ -17,6 +17,16 @@ A browser-based study tool that lets students step through Python and SQL and se
 
 ---
 
+
+## Sample images of the web app (Landing Page + Animated Explaination)
+
+<img width="1886" height="883" alt="Screenshot 2026-12-15 143112" src="https://github.com/user-attachments/assets/736ee167-ee89-4397-8e58-b914d838b107" />
+<img width="1886" height="1073" alt="Screenshot 2026-12-15 143140" src="https://github.com/user-attachments/assets/95fee2f9-0c7d-47d1-abc2-7a3d0136c3ba" />
+<img width="1886" height="1078" alt="image" src="https://github.com/user-attachments/assets/f5993ea5-0604-411d-a529-dee04d5d7604" />
+
+
+
+
 ## Why
 
 Most mistakes in exams and coding interviews come from guessing what a loop, a recursive call or a query does. Existing tools show either Python *or* SQL, and rarely explain *why* a step happened. YourPrepBuddy puts both in one place, with guided lessons and an AI tutor that is grounded in the real execution trace.
