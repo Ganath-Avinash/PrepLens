@@ -37,6 +37,7 @@ export function StreakCard({ p }: { p: ProgressSummary }) {
           return (
             <li key={day} className="flex flex-1 flex-col items-center gap-1">
               <span
+                role="img"
                 className={`h-2.5 w-full rounded-full ${active ? 'bg-keep' : 'bg-paper-2'}`}
                 aria-label={`${label}: ${active ? 'active' : 'no activity'}`}
               />
