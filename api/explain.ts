@@ -1,3 +1,4 @@
+export const config = { maxDuration: 30 }
 /*
   POST /api/explain  { kind: 'python' | 'sql', code: string, context: string, question?: string }
   -> { text: string }
@@ -28,23 +29,24 @@ const SYSTEM = `You are a patient tutor inside a tool that animates how Python a
 Explain what is happening at the CURRENT step in plain English, in at most 3 short sentences. Name the variable values involved. If the student asked a question, answer it directly first.
 No markdown, no code blocks, no greetings. Do not repeat the whole program.`
 
-let cachedModel: { name: string; at: number } | null = null
+let cached: { names: string[]; at: number } | null = null
 
-/** Gemini model names change often, so ask the API which ones this key can use and take the newest plain Flash. */
-async function geminiModel(key: string): Promise<string> {
-  if (process.env.GEMINI_MODEL) return process.env.GEMINI_MODEL
-  if (cachedModel && Date.now() - cachedModel.at < 3_600_000) return cachedModel.name
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } })
+/** Gemini model names change and busy ones answer 503, so list what this key can use, newest plain Flash first, Flash-Lite last. */
+async function geminiModels(key: string): Promise<string[]> {
+  if (process.env.GEMINI_MODEL) return [process.env.GEMINI_MODEL]
+  if (cached && Date.now() - cached.at < 3_600_000) return cached.names
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key }, signal: AbortSignal.timeout(6000) })
   if (!r.ok) throw new Error(`models ${r.status}`)
   const data = (await r.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] }
   const ok = (data.models ?? []).filter((m) => m.supportedGenerationMethods?.includes('generateContent')).map((m) => m.name.replace('models/', ''))
   const version = (n: string) => Number(/gemini-(\d+(?:\.\d+)?)/.exec(n)?.[1] ?? 0)
-  const plain = ok.filter((n) => /^gemini-[\d.]+-flash$/.test(n)).sort((a, b) => version(b) - version(a))
-  const loose = ok.filter((n) => /flash/.test(n) && !/lite|image|tts|live|audio|thinking|exp/.test(n)).sort((a, b) => version(b) - version(a))
-  const name = plain[0] ?? loose[0] ?? ok[0]
-  if (!name) throw new Error('no model')
-  cachedModel = { name, at: Date.now() }
-  return name
+  const newest = (xs: string[]) => xs.sort((a, b) => version(b) - version(a))
+  const plain = newest(ok.filter((n) => /^gemini-[\d.]+-flash$/.test(n)))
+  const lite = newest(ok.filter((n) => /^gemini-[\d.]+-flash-lite$/.test(n)))
+  const names = [...plain.slice(0, 3), ...lite.slice(0, 2)]
+  if (!names.length) throw new Error('no model')
+  cached = { names, at: Date.now() }
+  return names
 }
 
 /** Log what the provider said (never the key) so a bad key or model name shows up in Vercel's runtime logs. */
@@ -75,19 +77,29 @@ export default async function handler(req: Req, res: Res) {
   try {
     let text = ''
     if (gemini) {
-      const model = await geminiModel(gemini)
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': gemini },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM }] },
-          contents: [{ role: 'user', parts: [{ text: user }] }],
-          generationConfig: { maxOutputTokens: 800 },
-        }),
-      })
-      if (!r.ok) return fail(res, 'gemini', r)
-      const data = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
-      text = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('').trim()
+      let last: Response | null = null
+      for (const model of await geminiModels(gemini)) {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': gemini },
+          signal: AbortSignal.timeout(8000),
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM }] },
+            contents: [{ role: 'user', parts: [{ text: user }] }],
+            generationConfig: { maxOutputTokens: 600 },
+          }),
+        }).catch(() => null)
+        if (!r) continue // timed out: try the next model
+        if (!r.ok) {
+          last = r
+          if ([404, 429, 500, 503].includes(r.status)) continue // busy or gone: try the next model
+          return fail(res, 'gemini', r)
+        }
+        const data = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
+        text = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('').trim()
+        if (text) break
+      }
+      if (!text && last) return fail(res, 'gemini', last)
     } else {
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
