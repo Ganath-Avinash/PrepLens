@@ -3,6 +3,7 @@
   Good enough for demos and placeholders; the real editor will be Monaco.
 */
 import { Fragment } from 'react'
+import type { KeyboardEvent } from 'react'
 
 const PY_KEYWORDS = new Set([
   'def', 'return', 'if', 'else', 'elif', 'while', 'for', 'in', 'and', 'or', 'not',
@@ -37,10 +38,12 @@ interface Props {
   lang?: 'python' | 'sql'
   /** 1-based line to highlight. */
   activeLine?: number
+  /** When set, lines become clickable (e.g. to jump to the step that runs that line). */
+  onLineClick?: (line: number) => void
   className?: string
 }
 
-export function CodeLines({ code, lang = 'python', activeLine, className = '' }: Props) {
+export function CodeLines({ code, lang = 'python', activeLine, onLineClick, className = '' }: Props) {
   const lines = code.split('\n')
   return (
     <pre className={`overflow-x-auto bg-code-bg py-3 font-mono text-[13px] leading-[1.7] text-code-ink ${className}`}>
@@ -51,8 +54,22 @@ export function CodeLines({ code, lang = 'python', activeLine, className = '' }:
           return (
             <div
               key={n}
-              className={`relative flex pr-4 ${active ? 'bg-mark text-mark-ink' : ''}`}
+              className={`relative flex pr-4 ${active ? 'bg-mark text-mark-ink' : onLineClick ? 'cursor-pointer hover:bg-white/5' : ''}`}
               aria-current={active ? 'step' : undefined}
+              {...(onLineClick
+                ? {
+                    role: 'button',
+                    tabIndex: 0,
+                    title: 'Jump to the step that runs this line',
+                    onClick: () => onLineClick(n),
+                    onKeyDown: (e: KeyboardEvent) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        onLineClick(n)
+                      }
+                    },
+                  }
+                : {})}
             >
               <span
                 className={`w-10 shrink-0 select-none pr-3 text-right ${active ? 'text-mark-ink/70' : 'text-code-dim'}`}

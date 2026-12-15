@@ -29,7 +29,7 @@ export function usePlayer(length: number, intervalMs = 1600) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
-      if (el && (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(el.tagName) || el.isContentEditable)) return
+      if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'ArrowRight') next()
       else if (e.key === 'ArrowLeft') prev()

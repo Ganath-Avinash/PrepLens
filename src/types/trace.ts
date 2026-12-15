@@ -7,7 +7,7 @@
 
 /** A value as the renderer sees it. Heap objects are referenced by id. */
 export type PyValue =
-  | { kind: 'prim'; type: 'int' | 'float' | 'str' | 'bool' | 'None'; repr: string }
+  | { kind: 'prim'; type: 'int' | 'float' | 'str' | 'bool' | 'None' | 'other'; repr: string }
   | { kind: 'ref'; id: number }
 
 export type HeapObject =
@@ -41,6 +41,8 @@ export interface Trace {
   steps: TraceStep[]
   /** True when the run hit the step or time cap and was cut short. */
   truncated: boolean
+  /** Set when the program could not start (syntax error) or crashed. */
+  error?: { type: string; message: string; line?: number | null }
 }
 
 /* ---------- SQL visualizer (sql.js, staged sub-queries) ---------- */

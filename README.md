@@ -41,8 +41,8 @@ Built for the **iQOO hackathon (December 2026)**.
 | Landing page (live trace demo, SQL stage demo) | Done |
 | Sign in / sign up, guest mode (mock auth) | Done |
 | App shell, dashboard, lessons, profile | Done |
-| Python engine (Pyodide + `sys.settrace` in a Web Worker) | In progress |
-| SQL engine (sql.js, staged sub-queries) | In progress |
+| Python engine (Pyodide + `sys.settrace` in a Web Worker) | Done (steps, frames, objects, output, errors, step cap) |
+| SQL engine (sql.js, staged sub-queries) | Done (SELECT stages, JOIN, GROUP BY, HAVING, INSERT, UPDATE, DELETE) |
 | Monaco editor | Planned |
 | AI tutor | Planned |
 
@@ -127,8 +127,10 @@ The repo includes `vercel.json` (SPA rewrite). On Vercel: import the repo, frame
 ## Roadmap
 
 - [x] Landing page, auth, app shell, lessons UI
-- [ ] Python tracer and object-graph renderer
-- [ ] SQL stage engine with row animations
+- [x] Python tracer and frames/objects panels
+- [ ] Object-graph arrows, linked list and tree drawing
+- [x] SQL stage engine
+- [ ] Row animations between stages
 - [ ] Monaco editor
 - [ ] AI explain and hint function
 - [ ] Shareable links (code in the URL), example gallery
