@@ -25,14 +25,14 @@ Built for the **iQOO hackathon (December 2026)**.
 
 ## Features
 
-| | Feature | What you get |
+| Feature | What you get |
 | --- | --- | --- |
-| 🐍 | **Python visualizer** | Paste any program, step forward and back, scrub a timeline. See frames, local variables, heap objects and output at every step. |
-| 🗄️ | **SQL visualizer** | Run a query on a sample school database and see the table after each clause, in the order SQL really executes it. Dropped rows stay visible, struck through. |
-| 📚 | **Guided lessons** | Six short lessons (binary search, linked lists, recursion, WHERE, joins, GROUP BY): explain, try it in the visualizer, check. |
-| 🤖 | **AI tutor** | Explains the current step in plain words and hints at errors, based on the actual trace. |
-| 👤 | **Accounts and progress** | Sign up, sign in or continue as guest. Lesson progress is saved per user. |
-| 🌗 | **Light and dark themes** | Accessible contrast, visible keyboard focus, reduced-motion support, responsive down to phones. |
+| **Python visualizer** | Paste any program, step forward and back, scrub a timeline. See frames, local variables, heap objects and output at every step. |
+| **SQL visualizer** | Run a query on a sample school database and see the table after each clause, in the order SQL really executes it. Dropped rows stay visible, struck through. |
+| **Guided lessons** | Six short lessons (binary search, linked lists, recursion, WHERE, joins, GROUP BY): explain, try it in the visualizer, check. |
+| **AI tutor** | Explains the current step in plain words and hints at errors, based on the actual trace. |
+| **Accounts and progress** | Sign up, sign in or continue as guest. Lesson progress is saved per user. |
+| **Light and dark themes** | Accessible contrast, visible keyboard focus, reduced-motion support, responsive down to phones. |
 
 ### Status
 
