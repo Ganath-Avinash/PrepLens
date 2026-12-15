@@ -28,7 +28,7 @@ const InterviewHub = lazy(() => import('./pages/app/interview/InterviewHub'))
 const LibraryPlaceholder = lazy(() => import('./pages/app/interview/LibraryPlaceholder'))
 
 const TITLES: Record<string, string> = {
-  '/': 'YourPrepBuddy: watch your code run',
+  '/': 'PrepLens: watch your code run',
   '/signin': 'Sign in',
   '/signup': 'Create an account',
   '/app': 'Dashboard',
@@ -52,7 +52,7 @@ function titleFor(pathname: string) {
   if (path === '/') return TITLES['/']
   const lesson = path.startsWith('/app/lessons/') ? lessonBySlug(path.split('/')[3]) : undefined
   const page = lesson?.title ?? TITLES[path] ?? 'Page not found'
-  return `${page} · YourPrepBuddy`
+  return `${page} · PrepLens`
 }
 
 /** Scroll to top on navigation, but still honour #hash links on the landing page. */

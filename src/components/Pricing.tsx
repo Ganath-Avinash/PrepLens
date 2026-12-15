@@ -65,7 +65,11 @@ export function Pricing() {
           ))}
         </ul>
 
-        <div className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        <p className="mt-8 rounded-xl border border-trace/40 bg-trace/10 px-4 py-3 text-[15px] font-medium text-ink">
+          * If you are here to evaluate PrepLens, try the Pro plan to see every feature and capability.
+        </p>
+
+        <div className="mt-4 rounded-2xl border border-line bg-surface p-5 sm:p-6">
           <p className="text-[15px] text-ink-2">
             * As this is a prototype, you can explore what each plan offers using these account credentials.
           </p>

@@ -108,11 +108,11 @@ export function AskAI({ kind, code, context, stepKey }: Props) {
   }
 
   return (
-    <section aria-label="Prep Buddy, your tutor" className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+    <section aria-label="Lens, your tutor" className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
         <BuddyMark className="size-9 shrink-0" />
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold leading-tight">Prep Buddy</h2>
+          <h2 className="text-[15px] font-semibold leading-tight">Lens</h2>
           <p className="truncate text-[13px] text-ink-3">
             Ask about the step you are on{Number.isFinite(limits.ai) ? ` · ${Math.max(0, limits.ai - used)} of ${limits.ai} answers left today` : ''}
           </p>
@@ -148,7 +148,7 @@ export function AskAI({ kind, code, context, stepKey }: Props) {
           ),
         )}
         {busy && (
-          <p className="flex items-center gap-1 self-start rounded-2xl rounded-bl-md bg-paper-2 px-4 py-3" role="status" aria-label="Prep Buddy is thinking">
+          <p className="flex items-center gap-1 self-start rounded-2xl rounded-bl-md bg-paper-2 px-4 py-3" role="status" aria-label="Lens is thinking">
             {[0, 150, 300].map((d) => (
               <span key={d} className="size-1.5 animate-pulse rounded-full bg-ink-3" style={{ animationDelay: `${d}ms` }} />
             ))}

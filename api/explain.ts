@@ -9,7 +9,7 @@ export const config = { maxDuration: 30 }
   explanations.
 */
 interface Req { method?: string; body?: unknown; headers: Record<string, string | string[] | undefined> }
-interface Res { status: (n: number) => Res; json: (b: unknown) => void }
+interface Res { status: (n: number) => Res; json: (b: unknown) => void; setHeader?: (k: string, v: string) => void }
 
 const MAX_CODE = 4000
 const MAX_CONTEXT = 1500
@@ -19,6 +19,8 @@ const MAX_QUESTION = 300
 const hits = new Map<string, number[]>()
 function limited(ip: string): boolean {
   const now = Date.now()
+  // Drop visitors who have been quiet for a minute, so the map cannot grow without bound.
+  if (hits.size > 500) for (const [k, v] of hits) if (now - v[v.length - 1] > 60_000) hits.delete(k)
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000)
   recent.push(now)
   hits.set(ip, recent)
@@ -58,6 +60,8 @@ async function fail(res: Res, provider: string, r: Response) {
 }
 
 export default async function handler(req: Req, res: Res) {
+  res.setHeader?.('Cache-Control', 'no-store')
+  res.setHeader?.('X-Content-Type-Options', 'nosniff')
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' })
   const llmKey = process.env.LLM_API_KEY // any OpenAI-compatible provider: Groq, xAI (Grok), OpenRouter...
   const gemini = process.env.GEMINI_API_KEY

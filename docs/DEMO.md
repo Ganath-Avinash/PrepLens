@@ -3,7 +3,7 @@
 Open https://prototype-yourprepbuddy.vercel.app/ in a clean window and have a second tab ready on `/app/dsa/playground`.
 
 ## 1. The problem (20 s)
-"When you learn code, you see the finished program but never what it does while it runs. YourPrepBuddy shows that, one step at a time, in the browser."
+"When you learn code, you see the finished program but never what it does while it runs. PrepLens shows that, one step at a time, in the browser."
 
 ## 2. Landing page (15 s)
 Scroll to the live trace demo and press the arrow keys. Point at the yellow line: "Yellow always means the line running now."

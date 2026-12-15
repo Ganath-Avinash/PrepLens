@@ -1,5 +1,5 @@
 {
-  "name": "YourPrepBuddy",
+  "name": "PrepLens",
   "short_name": "PrepBuddy",
   "description": "Step through Python and SQL and watch every variable and row change.",
   "start_url": "/app",

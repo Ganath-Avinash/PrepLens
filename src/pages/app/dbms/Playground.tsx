@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AlertCircle, Loader2, Play, Table2 } from 'lucide-react'
+import { Watermark } from '../../../components/Watermark'
+import { usePlan } from '../../../lib/plans'
 import { PageHeader } from '../AppShell'
 import { btn } from '../../../components/ui'
 import { CodeEditor } from '../../../components/CodeEditor'
@@ -29,7 +31,8 @@ export default function DbmsPlayground() {
   const fromLesson = lessonBySlug(params.get('lesson') ?? undefined)
   const [query, setQuery] = useState(decodeCode(params.get('code')) ?? fromLesson?.starter ?? sqlExamples[0].sql)
   const asked = params.get('db')
-  const [dataset, setDataset] = useState<DatasetId>(asked === 'company' || asked === 'school' ? asked : (fromLesson?.db ?? 'school'))
+  const { limits } = usePlan()
+  const [dataset, setDataset] = useState<DatasetId>((asked === 'company' || asked === 'school' ? asked : (fromLesson?.db ?? 'school')) === 'company' && !limits.company ? 'school' : asked === 'company' || asked === 'school' ? asked : (fromLesson?.db ?? 'school'))
   const datasetRef = useRef(dataset)
   const pickDataset = (d: DatasetId) => {
     datasetRef.current = d
@@ -120,6 +123,7 @@ export default function DbmsPlayground() {
         <section aria-label="Query" className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto">
           <div className="flex items-center justify-between bg-code-bg px-4 py-2 text-[13px] text-code-dim">
             <span className="font-mono">query.sql</span>
+            <Watermark />
             <span>SQLite</span>
           </div>
           <CodeEditor ref={editor} value={query} onChange={setQuery} language="sql" onRun={() => runRef.current(query)} lines={6} label="SQL query" />
@@ -136,11 +140,13 @@ export default function DbmsPlayground() {
                     type="button"
                     role="radio"
                     aria-checked={dataset === id}
+                    disabled={id === 'company' && !limits.company}
+                    title={id === 'company' && !limits.company ? 'Create a free account to use the Company database' : undefined}
                     onClick={() => {
                       pickDataset(id)
                       execute(query, false, id)
                     }}
-                    className={`rounded-md px-2.5 py-1 font-medium ${dataset === id ? 'bg-surface text-ink shadow-sm' : 'text-ink-3 hover:text-ink'}`}
+                    className={`rounded-md px-2.5 py-1 font-medium disabled:cursor-not-allowed disabled:opacity-50 ${dataset === id ? 'bg-surface text-ink shadow-sm' : 'text-ink-3 hover:text-ink'}`}
                   >
                     {DATASETS[id].label}
                   </button>

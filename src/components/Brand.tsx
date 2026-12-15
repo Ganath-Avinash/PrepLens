@@ -7,9 +7,9 @@ export function LogoMark({ className = 'size-8' }: { className?: string }) {
 
 export function Logo({ to = '/' }: { to?: string }) {
   return (
-    <Link to={to} className="flex items-center gap-2.5 font-bold tracking-tight text-ink" aria-label="YourPrepBuddy home">
+    <Link to={to} className="flex items-center gap-2.5 font-bold tracking-tight text-ink" aria-label="PrepLens home">
       <LogoMark />
-      <span className="text-[17px]">YourPrepBuddy</span>
+      <span className="text-[17px]">PrepLens</span>
     </Link>
   )
 }

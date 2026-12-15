@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { AlertCircle, Loader2, Pencil, Play } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { AlertCircle, Loader2, Lock, Pencil, Play } from 'lucide-react'
+import { Watermark } from '../../../components/Watermark'
+import { usePlan } from '../../../lib/plans'
 import { PageHeader } from '../AppShell'
 import { btn } from '../../../components/ui'
 import { CodeEditor } from '../../../components/CodeEditor'
@@ -29,6 +31,7 @@ export default function DsaPlayground() {
   const [params] = useSearchParams()
   const fromLesson = lessonBySlug(params.get('lesson') ?? undefined)
   const [code, setCode] = useState(decodeCode(params.get('code')) ?? fromLesson?.starter ?? pyExamples[0].code)
+  const { limits } = usePlan()
   const [predict, setPredict] = useState(false)
   const [guess, setGuess] = useState('')
   const [trace, setTrace] = useState<Trace | null>(null)
@@ -146,6 +149,7 @@ export default function DsaPlayground() {
           <div>
             <div className="flex items-center justify-between bg-code-bg px-4 py-2 text-[13px] text-code-dim">
               <span className="font-mono">main.py</span>
+              <Watermark />
               {stepping ? (
                 <button type="button" onClick={() => { setTrace(null); setTimeout(() => editor.current?.focus(), 50) }} className="flex items-center gap-1.5 text-code-ink hover:text-mark">
                   <Pencil className="size-3.5" aria-hidden="true" /> Edit code
@@ -167,6 +171,11 @@ export default function DsaPlayground() {
             <div className="flex flex-col gap-3 p-3">
               <PlayerBar player={player} />
               <div className="flex flex-wrap items-center gap-3">
+              {!limits.predict ? (
+                <Link to="/signup" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm text-ink-3 hover:text-ink" title="Create a free account to use predict mode">
+                  <Lock className="size-3.5" aria-hidden="true" /> Predict mode
+                </Link>
+              ) : (
               <button
                 type="button"
                 aria-pressed={predict}
@@ -175,6 +184,7 @@ export default function DsaPlayground() {
               >
                 {predict ? 'Predict mode on' : 'Predict mode'}
               </button>
+              )}
               <ReadAloud text={say} />
               </div>
             </div>

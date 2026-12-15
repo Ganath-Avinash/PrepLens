@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="YourPrepBuddy: watch your code run, one line at a time">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="PrepLens: watch your code run, one line at a time">
   <rect width="1200" height="300" fill="#152238"/>
   <g stroke="#ffffff" stroke-opacity="0.05">
     <path d="M0 50H1200M0 100H1200M0 150H1200M0 200H1200M0 250H1200"/>
@@ -16,7 +16,7 @@
   <g font-family="'Segoe UI', Helvetica, Arial, sans-serif">
     <rect x="72" y="72" width="44" height="44" rx="11" fill="#ffd43b"/>
     <rect x="82" y="86" width="24" height="5" rx="2.5" fill="#152238"/><rect x="82" y="97" width="16" height="5" rx="2.5" fill="#152238"/>
-    <text x="132" y="106" font-size="34" font-weight="700" fill="#ffffff">YourPrepBuddy</text>
+    <text x="132" y="106" font-size="34" font-weight="700" fill="#ffffff">PrepLens</text>
     <text x="72" y="178" font-size="46" font-weight="700" fill="#ffffff">Watch your code run,</text>
     <text x="72" y="232" font-size="46" font-weight="700" fill="#ffffff">one line at a time.</text>
   </g>

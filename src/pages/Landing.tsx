@@ -53,7 +53,7 @@ export default function Landing() {
                 Stop running code in your <span className="hl">head.</span>
               </h2>
               <p className="mt-4 max-w-[44ch] text-lg leading-relaxed text-ink-2">
-                Most mistakes in exams and interviews come from guessing what a loop or a query does. YourPrepBuddy
+                Most mistakes in exams and interviews come from guessing what a loop or a query does. PrepLens
                 shows you, so you can check your mental model against the real thing.
               </p>
             </div>
@@ -217,7 +217,7 @@ function SiteFooter() {
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 px-5 py-8 text-sm text-ink-2">
         <Logo />
-        <p className="text-center">Built by Ganath Avinash G R and Mithra H.<br />&copy; 2026 YourPrepBuddy. All rights reserved.</p>
+        <p className="text-center">Built by Ganath Avinash G R and Mithra H.<br />&copy; 2026 PrepLens. All rights reserved.</p>
         <nav aria-label="Footer" className="flex gap-5">
           <Link to="/app/dsa/playground" className="hover:text-ink">Python visualizer</Link>
           <Link to="/app/dbms/playground" className="hover:text-ink">SQL visualizer</Link>

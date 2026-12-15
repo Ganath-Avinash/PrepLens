@@ -1,4 +1,4 @@
-/** Prep Buddy's avatar: a speech bubble holding the brand's highlighted code line. */
+/** Lens's avatar: a speech bubble holding the brand's highlighted code line. */
 export function BuddyMark({ className = 'size-9' }: { className?: string }) {
   return (
     <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
