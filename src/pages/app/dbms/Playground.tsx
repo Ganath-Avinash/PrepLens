@@ -98,7 +98,7 @@ export default function DbmsPlayground() {
 
       <div className="grid gap-4 px-5 py-5 sm:px-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
         {/* Tables: click a name to put it in the query */}
-        <aside aria-label="Database tables" className="rounded-2xl border border-line bg-surface p-4 lg:self-start">
+        <aside aria-label="Database tables" className="order-last rounded-2xl border border-line bg-surface p-4 lg:order-none lg:self-start">
           <h2 className="mb-3 text-sm font-semibold">Tables</h2>
           <ul className="flex flex-col gap-4">
             {SCHEMA.map((t) => (
@@ -134,7 +134,12 @@ export default function DbmsPlayground() {
 
           {loadError && <ErrorBox>{loadError}</ErrorBox>}
           {run?.error && <ErrorBox>{run.error}</ErrorBox>}
-          {loading && !loadError && <p className="text-sm text-ink-3" role="status">Loading the SQL engine…</p>}
+          {loading && !loadError && (
+            <p className="flex items-center gap-2 text-sm text-ink-3" role="status">
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              Loading the SQL engine…
+            </p>
+          )}
 
           {stage && (
             <section aria-label="Step through the query" className="flex flex-col gap-3">

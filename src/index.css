@@ -17,17 +17,17 @@
   --surface: #ffffff;
   --ink: #152238;
   --ink-2: #44526b;
-  --ink-3: #6b7890;
+  --ink-3: #5a677e;
   --line: #cfd7e3;
   --trace: #3355e0;
   --trace-ink: #ffffff;
   --mark: #ffd43b;
   --mark-ink: #152238;
   --keep: #1a8a5f;
-  --drop: #d4452f;
+  --drop: #c0391f;
   --code-bg: #152238;
   --code-ink: #dbe3f0;
-  --code-dim: #7d8aa3;
+  --code-dim: #8c99b2;
 }
 
 .dark {
@@ -46,7 +46,7 @@
   --drop: #ff7a63;
   --code-bg: #0a1220;
   --code-ink: #dbe3f0;
-  --code-dim: #6f7c95;
+  --code-dim: #8794ad;
 }
 
 @theme inline {
@@ -107,10 +107,19 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  /* Keep loading spinners visibly busy, just slower, so "still loading" stays clear. */
+  .animate-spin {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: infinite !important;
   }
 }

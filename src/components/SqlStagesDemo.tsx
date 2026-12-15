@@ -35,7 +35,7 @@ export function SqlStagesDemo() {
         {/* Query, one clause per row, in the order SQL actually runs them */}
         <div className="bg-code-bg p-3 font-mono text-[13px]">
           <p className="px-2 pb-2 pt-1 font-sans text-[13px] text-code-dim">Runs in this order</p>
-          <ol className="flex flex-col gap-1" role="tablist" aria-label="Query stages">
+          <ol className="flex flex-col gap-1" aria-label="Query stages">
             {sqlDemoQuery.map((q, idx) => {
               const active = idx === stageIdx
               const done = idx < stageIdx
@@ -43,8 +43,7 @@ export function SqlStagesDemo() {
                 <li key={q.stage}>
                   <button
                     type="button"
-                    role="tab"
-                    aria-selected={active}
+                    aria-current={active ? 'step' : undefined}
                     onClick={() => setStageIdx(idx)}
                     className={`flex w-full items-center gap-3 rounded-md px-2 py-2 text-left transition-colors ${
                       active ? 'bg-mark text-mark-ink' : done ? 'text-code-ink hover:bg-white/5' : 'text-code-dim hover:bg-white/5'
@@ -62,7 +61,7 @@ export function SqlStagesDemo() {
         </div>
 
         {/* Intermediate table after the selected stage */}
-        <div className="flex flex-col gap-3 p-5" role="tabpanel">
+        <div className="flex flex-col gap-3 p-5" aria-live="polite">
           <table className="w-full border-collapse text-[14px]">
             <thead>
               <tr className="border-b border-line text-left text-ink-3">
