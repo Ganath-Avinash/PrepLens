@@ -1,68 +1,174 @@
 <div align="center">
 
-# YourPrepBuddy
+<img src="docs/banner.svg" alt="YourPrepBuddy: watch your code run, one line at a time" width="100%">
 
-**Watch your code run, one line at a time.**
+<br>
 
-A browser-based study tool that lets students step through Python and SQL and see every variable, function call and row change, instead of running code in their heads.
+**A browser-based study tool that lets students step through Python and SQL and see every variable, function call and row change, instead of running code in their heads.**
+
+[![Live demo](https://img.shields.io/badge/Live%20demo-prototype--yourprepbuddy.vercel.app-152238?style=for-the-badge&logo=vercel&logoColor=white)](https://prototype-yourprepbuddy.vercel.app/)
 
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white)
+![Pyodide](https://img.shields.io/badge/Python-Pyodide-ffd43b?logo=python&logoColor=black)
+![SQLite](https://img.shields.io/badge/SQL-SQLite%20WASM-003b57?logo=sqlite&logoColor=white)
 
-[Live demo](https://yourprepbuddy.vercel.app/) · [Features](#features) · [Quick start](#quick-start) · [Architecture](#architecture) · [Roadmap](#roadmap)
+[Problem](#the-problem) · [Solution](#our-solution) · [Why](#why-it-is-needed) · [Features](#features) · [How it works](#how-it-works) · [Architecture](#architecture) · [Run locally](#run-it-locally) · [Roadmap](#roadmap)
 
 </div>
 
 ---
 
+## Screenshots
 
-## Sample images of the web app (Landing Page + Animated Explaination)
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/python-playground.png" alt="Python playground stepping through binary search, with the list drawn and lo, mid and hi tagged"><br><sub><b>Python playground.</b> Binary search: <code>lo</code>, <code>mid</code> and <code>hi</code> are tagged on the list, the running line is yellow, and the frames panel shows every local variable.</sub></td>
+    <td width="50%"><img src="docs/screenshots/tree-drawing.png" alt="A binary search tree drawn from the running program"><br><sub><b>Data structures drawn for you.</b> The tree is rebuilt from the program's objects at every step. Linked lists are drawn the same way.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/sql-playground.png" alt="SQL playground showing a query running clause by clause"><br><sub><b>SQL playground.</b> A query runs clause by clause. Rows removed by <code>WHERE</code> stay visible and struck through.</sub></td>
+    <td width="50%"><img src="docs/screenshots/acid-lesson.png" alt="ACID lesson with a bank transfer animation"><br><sub><b>Animated lessons.</b> A bank transfer that crashes halfway shows why transactions exist.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/landing.png" alt="Landing page with a live trace demo"><br><sub><b>Landing page</b> with a live, steppable demo.</sub></td>
+    <td width="50%"><img src="docs/screenshots/dashboard.png" alt="Dashboard with lesson progress and streak"><br><sub><b>Dashboard.</b> Lesson progress and a practice streak.</sub></td>
+  </tr>
+</table>
 
-<img width="1886" height="883" alt="Screenshot 2026-12-15 143112" src="https://github.com/user-attachments/assets/736ee167-ee89-4397-8e58-b914d838b107" />
-<img width="1886" height="1073" alt="Screenshot 2026-12-15 143140" src="https://github.com/user-attachments/assets/95fee2f9-0c7d-47d1-abc2-7a3d0136c3ba" />
-<img width="1886" height="1078" alt="image" src="https://github.com/user-attachments/assets/f5993ea5-0604-411d-a529-dee04d5d7604" />
+## The problem
 
+Students learning programming and databases can read code, but they cannot *see* it run. To answer "what does this loop print?" or "which rows does this query return?" they have to hold every variable, call and row in their head. Somewhere in the middle they slip, and the mistake only shows up in the exam or the interview.
 
+Tools that help are scattered. Most cover only Python *or* only SQL, many need an install or an account, and almost none explain *why* a step happened, only *what* happened.
 
+## Our solution
 
-## Why
+YourPrepBuddy runs your code in the browser and shows it **one step at a time**, with everything that changed on screen:
 
-Most mistakes in exams and coding interviews come from guessing what a loop, a recursive call or a query does. Existing tools show either Python *or* SQL, and rarely explain *why* a step happened. YourPrepBuddy puts both in one place, with guided lessons and an AI tutor that is grounded in the real execution trace.
+- **Python:** the running line, the call stack, every variable, and lists, linked lists and trees drawn as pictures.
+- **SQL:** the table after each clause, with the rows a `WHERE` removed still visible and struck through.
+- **Every step in words:** a plain-English sentence for each step, which can be read aloud, plus an optional AI tutor you can ask questions.
+- **Lessons and practice:** 19 short animated lessons with quizzes, and a predict mode where you guess the next line before it runs.
+
+It needs no install and no account, and it works on a phone.
+
+## Deployed link
+
+**Live app: <https://prototype-yourprepbuddy.vercel.app/>**
+
+Open it, choose **Continue as guest**, then try **DSA, Playground** and press **Visualize**. A 3-minute walkthrough is in [`docs/DEMO.md`](docs/DEMO.md).
+
+## Why it is needed
+
+Seeing a program run is the fastest way to understand it, but only the best teachers can draw every step by hand, and nobody can do it for every student's own code. This tool does it automatically, for any program, any time. That turns debugging, exam revision and interview practice from guessing into checking, and it gives learners instant feedback without waiting for a teacher.
 
 Built for the **iQOO hackathon (December 2026)**.
 
 ## Features
 
-| Feature | Description |
-|:---|:---|
-| **Python Visualizer** | Paste any Python program and execute it step by step. Move forward, backward, or scrub through the execution timeline. Inspect stack frames, local variables, heap objects, and program output at every step. |
-| **SQL Visualizer** | Execute queries on a sample school database and visualize how SQL processes each clause. See intermediate tables, with filtered-out rows remaining visible and struck through. |
-| **Guided Lessons** | Learn through six interactive lessons covering Binary Search, Linked Lists, Recursion, WHERE, JOINs, and GROUP BY. Each lesson follows an Explain → Try → Check workflow. |
-| **AI Tutor** | Get plain-language explanations of the current execution step, along with hints for identifying and understanding errors. Responses are grounded in the actual execution trace. |
-| **Accounts & Progress** | Sign up, sign in, or continue as a guest. Track lesson completion and save learning progress per user. |
-| **Light & Dark Themes** | Switch between accessible light and dark themes. Includes visible keyboard focus indicators, reduced-motion support, and responsive layouts for mobile devices.
-
-### Status
-
-| Area | State |
+| Feature | What you get |
 | --- | --- |
-| Landing page (live trace demo, SQL stage demo) | Done |
-| Sign in / sign up, guest mode (mock auth) | Done |
-| App shell, dashboard, lessons, profile | Done |
-| Python engine (Pyodide + `sys.settrace` in a Web Worker) | Done (steps, frames, objects, output, errors, step cap) |
-| SQL engine (sql.js, staged sub-queries) | Done (SELECT stages, JOIN, GROUP BY, HAVING, INSERT, UPDATE, DELETE) |
-| Monaco editor | Done (falls back to a textarea if it cannot load) |
-| AI tutor | Planned |
+| **Python playground** | Paste any program, press Visualize, then step forward, back or scrub. Every step shows the call stack, local variables, objects and printed output. Click a line to jump to the step that runs it. |
+| **Lists, linked lists and trees, drawn** | Lists are shown as boxes with `lo`, `mid`, `hi`, `i`, `j` tagged on the item they point at. Linked lists and binary trees are drawn from the program's objects as it runs. |
+| **SQL playground** | Run queries on a sample school database and watch each clause work: `FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `ORDER BY`, subqueries, `UNION`, `WITH`, and `INSERT` / `UPDATE` / `DELETE` as before-and-after. |
+| **Plain-English explanations** | Every step has a sentence saying what just happened. Turn on **Read aloud** to hear it, at a natural or slow pace. |
+| **Predict mode** | Click the line you think runs next. You are told right or wrong, then the program moves on. |
+| **AI tutor (optional)** | "Explain this step" answers in its own words and takes a typed question. Switches off cleanly when no key is configured. |
+| **Guided lessons** | 19 lessons with animations and quizzes. DSA: Big-O, binary search, linked lists, recursion, stacks and queues, sorting, merge sort, hash maps, graph search. DBMS: CRUD, ACID, filtering, joins, `GROUP BY`, keys, aggregates, subqueries, normalization, indexes. |
+| **Share links** | The code travels in the URL, so a link opens exactly your program. No server, no account. |
+| **Progress and streaks** | Lesson completion, a daily practice streak and weekly activity, saved per user in the browser. |
+| **Accounts or guest mode** | Sign up, sign in, or continue as a guest. |
+| **Accessible and responsive** | Light and dark themes, visible keyboard focus, reduced-motion support, works on phones. |
 
-## Live demo
+## How it works
 
-Deployed on Vercel: **https://yourprepbuddy.vercel.app/**
+1. **You write code.** The Monaco editor gives syntax colours and auto-indent. A plain text box takes over if Monaco cannot load.
+2. **The engine runs it and records everything.**
+   - *Python:* [Pyodide](https://pyodide.org) (CPython compiled to WebAssembly) runs in a Web Worker. A tracer built on `sys.settrace` records one step per line, call and return, with the stack, locals, objects and output. Runs stop after 1,000 steps or 8 seconds, so an endless loop cannot freeze the page.
+   - *SQL:* [sql.js](https://sql.js.org) (SQLite compiled to WebAssembly) runs on a fresh in-memory database every time. The query is split into clauses and a sub-query is run for each stage, so the table after every stage can be shown.
+3. **The result is a list of steps.** The screen is a pure function of the step number, which is why back, forward, scrub, autoplay and keyboard control all come for free.
+4. **The UI draws one step.** Panels show frames, objects, lists, trees, tables and output. A short sentence narrates the step and can be read aloud with the browser's built-in voices.
+5. **Optionally, the AI tutor explains.** The current step goes to one serverless function, which asks a model for a short explanation. The key never reaches the browser.
 
-## Quick start
+## Architecture
 
-Requires **Node 20+**.
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI["React UI<br/>pages and panels"]
+    Editor["Monaco editor"]
+    Player["Step player<br/>(step index)"]
+    subgraph Workers["Engines (WebAssembly)"]
+      Py["Python engine<br/>Pyodide in a Web Worker<br/>sys.settrace tracer"]
+      Sql["SQL engine<br/>sql.js (SQLite)<br/>staged sub-queries"]
+    end
+    Store[("localStorage<br/>accounts, progress, theme")]
+  end
+  subgraph Vercel
+    Static["Static site<br/>(Vite build)"]
+    Fn["/api/explain<br/>serverless function"]
+  end
+  LLM["LLM provider<br/>Groq, Gemini or Claude"]
+
+  Editor --> UI
+  UI -- code --> Py
+  UI -- query --> Sql
+  Py -- "Trace: steps[]" --> Player
+  Sql -- "SqlRun: stages[]" --> Player
+  Player --> UI
+  UI <--> Store
+  Static --> Browser
+  UI -- "current step" --> Fn
+  Fn --> LLM
+```
+
+The UI and the engines meet at [`src/types/trace.ts`](src/types/trace.ts):
+
+- **`Trace`**: `steps[]`, each with the current line, call stack frames, heap objects and stdout.
+- **`SqlRun`**: `stages[]`, each with the clause, the intermediate table, dropped row indexes and a one-line explanation.
+
+Because both engines end in a list of steps, one player, one set of controls and one narration pattern serve both languages.
+
+### Project layout
+
+```
+api/
+  explain.ts               serverless AI explain function
+docs/
+  DEMO.md                  3-minute demo script
+  screenshots/, banner.svg
+src/
+  App.tsx                  routes (lazy loaded)
+  index.css                design tokens (light + dark)
+  engine/
+    python/                Pyodide worker, tracer.py, narration
+    sql/                   sql.js loader, seed data, stage builder
+    player/                usePlayer hook and PlayerBar
+  components/              panels, editor, scenes, quiz, read-aloud, share
+  data/                    lessons, quiz content, example programs and queries
+  lib/                     auth (mock), theme, progress, share links, speech, AI client
+  progress/                streak and progress store
+  pages/                   Landing, auth, app (dashboard, lessons, playgrounds, profile)
+```
+
+### Routes
+
+| Path | Page | Sign-in |
+| --- | --- | --- |
+| `/` | Landing | No |
+| `/signin`, `/signup` | Auth | No |
+| `/app` | Dashboard | Yes (guest ok) |
+| `/app/dsa/learn`, `/app/dbms/learn` | Lesson lists | Yes |
+| `/app/dsa/playground`, `/app/dbms/playground` | Playgrounds (`?lesson=<slug>` or `?code=<shared>` preloads code) | Yes |
+| `/app/lessons/:slug` | A lesson | Yes |
+| `/app/profile` | Profile | Yes |
+
+## Run it locally
+
+Requires **Node 20 or newer**.
 
 ```bash
 git clone https://github.com/Ganath-Avinash/YourPrepBuddy.git
@@ -78,49 +184,21 @@ npm run dev        # http://localhost:5173
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Lint with oxlint |
 
-## Architecture
+The first Python run downloads Pyodide (about 10 MB) from a CDN, so it needs an internet connection once. After that the browser caches it.
 
-A static single-page app. Nothing runs on a server except (planned) one serverless function for the AI tutor.
+**The AI box needs a server function**, so it shows "not switched on" under plain `npm run dev`. To try it locally, install the [Vercel CLI](https://vercel.com/docs/cli), put one key in a `.env.local` file (see below) and run `vercel dev` instead.
 
-```
-Browser
- ├─ React UI (pages, components)
- ├─ Python engine   Pyodide in a Web Worker, sys.settrace  ──▶ Trace
- ├─ SQL engine      sql.js (SQLite WASM), staged queries   ──▶ SqlRun
- └─ AI tutor        one serverless function, canned-hint fallback
-```
+## AI explanations (optional)
 
-The UI and the engines meet at [`src/types/trace.ts`](src/types/trace.ts):
+The "Explain this step" box calls `api/explain.ts`. Set one of these environment variables in Vercel (Settings, Environment Variables, then redeploy). The first one that is set is used:
 
-- **`Trace`**: `steps[]`, each with the current line, call stack frames, heap objects and stdout. Capped at 1000 steps and 3 seconds.
-- **`SqlRun`**: `stages[]`, each with the clause, the intermediate table, dropped row indexes and a one-line explanation.
+| Variable | Provider |
+| --- | --- |
+| `LLM_API_KEY` | Any OpenAI-compatible API. Defaults to Groq (free tier). Set `LLM_BASE_URL` and `LLM_MODEL` for others, for example xAI. |
+| `GEMINI_API_KEY` | Google Gemini (free tier). The model is picked from the live model list. |
+| `ANTHROPIC_API_KEY` | Anthropic Claude Haiku. |
 
-### Project layout
-
-```
-src/
-  App.tsx                  routes
-  index.css                design tokens (light + dark)
-  lib/                     auth (mock), theme, lesson progress
-  types/trace.ts           engine contracts
-  data/                    lesson catalogue, demo traces
-  components/              TraceDemo, SqlStagesDemo, CodeLines, Brand, ui
-  pages/
-    Landing.tsx
-    auth/                  SignIn, SignUp, form fields
-    app/                   AppShell, Dashboard, Python/SQL visualizers, Lessons, Profile
-```
-
-### Routes
-
-| Path | Page | Sign-in |
-| --- | --- | --- |
-| `/` | Landing | No |
-| `/signin`, `/signup` | Auth | No |
-| `/app` | Dashboard | Yes (guest ok) |
-| `/app/python`, `/app/sql` | Visualizers (`?lesson=<slug>` preloads code) | Yes |
-| `/app/lessons`, `/app/lessons/:slug` | Lessons | Yes |
-| `/app/profile` | Profile | Yes |
+With none set, the box says AI explanations are not switched on, and everything else works. Keys stay on the server. The function caps input size and requests per minute.
 
 ## Design
 
@@ -132,33 +210,28 @@ Accounts are stored in `localStorage` with SHA-256 hashed passwords. This is **n
 
 ## Deploy
 
-The repo includes `vercel.json` (SPA rewrite). On Vercel: import the repo, framework preset **Vite**, build command `npm run build`, output directory `dist`. No environment variables are needed yet.
+The repo includes `vercel.json` (SPA rewrite that leaves `/api` alone). On Vercel: import the repo, framework preset **Vite**, build command `npm run build`, output directory `dist`. Add an AI key if you want the AI tutor.
 
 ## Roadmap
 
-- [x] Landing page, auth, app shell, lessons UI
-- [x] Python tracer and frames/objects panels
-- [x] Object-graph arrows, linked list and tree drawing
-- [x] SQL stage engine
-- [ ] Row animations between stages
-- [x] Monaco editor
-- [x] AI explain and hint function
-- [x] Shareable links (code in the URL)
-- [ ] Example gallery page
-- [ ] Real accounts, teacher dashboard
+**Shipped**
+- [x] Landing page, accounts and guest mode, app shell
+- [x] Python tracer with frames, objects and output
+- [x] Linked list, tree and list drawing
+- [x] SQL stage engine (`JOIN`, `GROUP BY`, `HAVING`, subqueries, `UNION`, `WITH`, `INSERT` / `UPDATE` / `DELETE`)
+- [x] Monaco editor, share links, predict mode, read-aloud
+- [x] AI explanations with a graceful fallback
+- [x] 19 lessons with animations and quizzes, progress and streaks
+
+**Future goals**
+- [ ] Animated row movement between SQL stages
+- [ ] Example gallery page with community-submitted programs
+- [ ] Graph and heap drawing, a recursion call-tree view in the playground
+- [ ] A "find the bug" mode and timed exam mode
+- [ ] Natural-sounding cloud voices instead of browser voices
+- [ ] More languages (Java, C++) behind the same step-player
+- [ ] Real accounts with a backend, and a teacher dashboard for classes
 
 ## Team
 
 Built by a two-person team for the iQOO hackathon.
-
-## AI explanations (optional)
-
-The "Explain this step" box calls a Vercel function, `api/explain.ts`. Set one of these environment variables in Vercel (Settings, Environment Variables, then redeploy). The first one that is set is used:
-
-| Variable | Provider |
-| --- | --- |
-| `LLM_API_KEY` | Any OpenAI-compatible API. Defaults to Groq (free tier). Set `LLM_BASE_URL` and `LLM_MODEL` for others, for example xAI. |
-| `GEMINI_API_KEY` | Google Gemini (free tier). The model is picked from the live model list. |
-| `ANTHROPIC_API_KEY` | Anthropic Claude Haiku. |
-
-With none set, the box says AI explanations are not switched on, and the built-in step-by-step explanations still work. Keys stay on the server and never reach the browser.

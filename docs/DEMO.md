@@ -1,6 +1,6 @@
 # Demo script (about 3 minutes)
 
-Open https://yourprepbuddy.vercel.app/ in a clean window and have a second tab ready on `/app/dsa/playground`.
+Open https://prototype-yourprepbuddy.vercel.app/ in a clean window and have a second tab ready on `/app/dsa/playground`.
 
 ## 1. The problem (20 s)
 "When you learn code, you see the finished program but never what it does while it runs. YourPrepBuddy shows that, one step at a time, in the browser."
