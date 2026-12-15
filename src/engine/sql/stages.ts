@@ -7,8 +7,10 @@
   clauses, so the numbers shown are real, not simulated.
 
   Supported: one SELECT with JOIN / WHERE / GROUP BY / HAVING / ORDER BY /
-  LIMIT, plus INSERT / UPDATE / DELETE. Anything else (UNION, WITH, ...) falls
-  back to showing only the final result with a clear note.
+  LIMIT, plus INSERT / UPDATE / DELETE. Subqueries run first as their own
+  stage, UNION / INTERSECT / EXCEPT show each side and then the combination,
+  and WITH shows each named block before the main query. Anything else
+  (WITH RECURSIVE, ...) falls back to the final result with a clear note.
 */
 import type { Database } from 'sql.js'
 import type { SqlCell, SqlRun, SqlStage, SqlStageName, SqlTable } from '../../types/trace'
@@ -50,6 +52,57 @@ function mask(s: string): string {
     } else out += depth > 0 ? ' ' : ch
   }
   return out
+}
+
+/** Index of the ')' that closes the '(' at `open`, skipping quoted text. -1 if unbalanced. */
+function closeParen(s: string, open: number): number {
+  let depth = 0
+  let quote: string | null = null
+  for (let i = open; i < s.length; i++) {
+    const ch = s[i]
+    if (quote) {
+      if (ch === quote) quote = null
+    } else if (ch === "'" || ch === '"') quote = ch
+    else if (ch === '(') depth++
+    else if (ch === ')' && --depth === 0) return i
+  }
+  return -1
+}
+
+/** Outermost "(SELECT ...)" blocks in a query, with the text just before each one. */
+function subqueries(sql: string): { inner: string; before: string }[] {
+  const out: { inner: string; before: string }[] = []
+  let quote: string | null = null
+  for (let i = 0; i < sql.length; i++) {
+    const ch = sql[i]
+    if (quote) {
+      if (ch === quote) quote = null
+      continue
+    }
+    if (ch === "'" || ch === '"') quote = ch
+    else if (ch === '(' && /^\(\s*select\b/i.test(sql.slice(i, i + 40))) {
+      const end = closeParen(sql, i)
+      if (end < 0) break
+      out.push({ inner: sql.slice(i + 1, end).trim(), before: sql.slice(0, i) })
+      i = end // nested subqueries run as part of this one
+    }
+  }
+  return out
+}
+
+/** Splits "a UNION b EXCEPT c" at its top-level set operators. Null when there are none. */
+function setParts(sql: string): { parts: string[]; ops: string[] } | null {
+  const m = mask(sql)
+  const hits = [...m.matchAll(/\b(union\s+all|union|intersect|except)\b/gi)]
+  if (!hits.length) return null
+  const parts: string[] = []
+  let at = 0
+  for (const h of hits) {
+    parts.push(sql.slice(at, h.index).trim())
+    at = (h.index as number) + h[0].length
+  }
+  parts.push(sql.slice(at).trim())
+  return { parts, ops: hits.map((h) => h[1].toUpperCase().replace(/\s+/g, ' ')) }
 }
 
 const KEYS = ['select', 'from', 'where', 'group by', 'having', 'order by', 'limit'] as const
@@ -148,13 +201,94 @@ export function friendlyError(err: unknown): string {
   const column = /no such column: (\S+)/i.exec(msg)
   if (column) return `There is no column called "${column[1]}" here. Check the spelling against the Tables panel.`
   if (/syntax error/i.test(msg)) return `SQL could not read this query (${msg.replace(/^.*?: /, '')}). Check commas, quotes and the spelling of keywords.`
+  const unique = /UNIQUE constraint failed: (\S+)/i.exec(msg)
+  if (unique) return `Rejected: another row already has this ${unique[1].split('.').pop()}. A PRIMARY KEY or UNIQUE column cannot repeat a value.`
+  const notNull = /NOT NULL constraint failed: (\S+)/i.exec(msg)
+  if (notNull) return `Rejected: ${notNull[1]} is NOT NULL, so it must have a value.`
+  const check = /CHECK constraint failed: (.+)/i.exec(msg)
+  if (check) return `Rejected: the value breaks the CHECK rule (${check[1]}).`
+  if (/FOREIGN KEY constraint failed/i.test(msg)) return 'Rejected: the FOREIGN KEY points at a row that does not exist in the other table.'
+  const misuse = /misuse of aggregate(?: function)? (\w+)/i.exec(msg)
+  if (misuse) return `${misuse[1]}() cannot go in WHERE, because WHERE looks at one row at a time. Compute it in a subquery, or filter groups with HAVING.`
   if (/ambiguous column/i.test(msg)) return `${msg}. Put the table name or alias in front of the column, like s.id.`
   return msg
 }
 
 /* ---------------- SELECT ---------------- */
 
+/** One stage per outermost subquery, run on its own. Correlated ones cannot run alone and return a note instead. */
+function subqueryStages(db: Database, q: string): { stages: SqlStage[]; notes: string[] } {
+  const stages: SqlStage[] = []
+  const notes: string[] = []
+  for (const { inner, before } of subqueries(q)) {
+    const tail = before.trimEnd()
+    let result: SqlTable
+    try {
+      result = query(db, inner)
+    } catch {
+      notes.push('The subquery uses a column of the outer row, so it is correlated: SQL runs it again for every outer row instead of once.')
+      continue
+    }
+    const n = result.rows.length
+    const use = /\bexists\s*$/i.test(tail)
+      ? `EXISTS only asks whether it returns any row (${n ? 'it does' : 'it does not'}).`
+      : /\bin\s*$/i.test(tail)
+        ? `The outer query keeps rows whose value is ${/\bnot\s+in\s*$/i.test(tail) ? 'NOT in' : 'in'} this list of ${plural(n, 'value')}.`
+        : /(=|<|>|<>|!=)\s*$/.test(tail)
+          ? `It gives ${n === 1 && result.columns.length === 1 ? `one value (${result.rows[0][0] ?? 'NULL'})` : plural(n, 'row')}, which the outer query compares against.`
+          : /\b(from|join)\s*$/i.test(tail)
+            ? 'Its result is used like a table by the outer FROM.'
+            : `It gives ${plural(n, 'row')} that the outer query uses.`
+    stages.push({ name: 'SUBQUERY', clause: `(${inner})`, result, explanation: `The inner query runs first, on its own. ${use}` })
+  }
+  return { stages, notes }
+}
+
+const SET_SAY: Record<string, string> = {
+  UNION: 'UNION stacks both results and removes duplicate rows',
+  'UNION ALL': 'UNION ALL stacks both results and keeps duplicates',
+  INTERSECT: 'INTERSECT keeps only rows that appear in both results',
+  EXCEPT: 'EXCEPT keeps rows of the first result that are not in the second',
+}
+
+/** UNION / INTERSECT / EXCEPT: each SELECT on its own, then the running combination. */
+function setRun(db: Database, q: string, parts: string[], ops: string[]): SqlRun {
+  const stages: SqlStage[] = []
+  const first = query(db, parts[0])
+  stages.push({ name: 'SELECT', clause: parts[0], result: first, explanation: `The first SELECT runs on its own: ${plural(first.rows.length, 'row')}.` })
+  let soFar = parts[0]
+  let prev = first.rows.length
+  ops.forEach((op, i) => {
+    const part = parts[i + 1]
+    const own = query(db, part)
+    stages.push({ name: 'SELECT', clause: part, result: own, explanation: `The next SELECT runs on its own: ${plural(own.rows.length, 'row')}. It must return the same number of columns.` })
+    soFar = i === ops.length - 1 ? q : `${soFar} ${op} ${part}`
+    const combined = query(db, soFar)
+    stages.push({
+      name: op as SqlStageName,
+      clause: `${op} ${part.split(/\s+/).slice(0, 4).join(' ')}…`,
+      result: combined,
+      explanation: `${SET_SAY[op]}: ${prev} and ${own.rows.length} rows became ${plural(combined.rows.length, 'row')}.${i === ops.length - 1 && /\border\s+by\b/i.test(mask(part)) ? ' The final ORDER BY sorts the combined result.' : ''}`,
+    })
+    prev = combined.rows.length
+  })
+  return { query: q, stages }
+}
+
 function selectRun(db: Database, q: string): SqlRun {
+  const sets = setParts(q)
+  if (sets) return setRun(db, q, sets.parts, sets.ops)
+
+  const sub = subqueryStages(db, q)
+  const run = plainSelectRun(db, q)
+  if (sub.notes.length) {
+    const target = run.stages.find((st) => st.name === 'WHERE') ?? run.stages.find((st) => st.name === 'SELECT')
+    if (target) target.explanation = `${sub.notes[0]} ${target.explanation}`
+  }
+  return { ...run, stages: [...sub.stages, ...run.stages] }
+}
+
+function plainSelectRun(db: Database, q: string): SqlRun {
   const c = clauses(q)
   if (!c) {
     return {
@@ -164,7 +298,7 @@ function selectRun(db: Database, q: string): SqlRun {
           name: 'SELECT',
           clause: q,
           result: query(db, q),
-          explanation: 'This query uses something the step view does not break down yet (UNION, WITH or a similar form), so only the final result is shown.',
+          explanation: 'This query uses something the step view does not break down yet (such as WITH RECURSIVE), so only the final result is shown.',
         },
       ],
     }
@@ -192,7 +326,8 @@ function selectRun(db: Database, q: string): SqlRun {
   // FROM, then one stage per JOIN
   let prevRows = 0
   const first = query(db, `SELECT ${projection(refs, 0)} FROM ${base}`)
-  add('FROM', `FROM ${base}`, first, `Start with every row of ${base.split(/\s+/)[0]}: ${plural(first.rows.length, 'row')}.`)
+  const baseName = base.startsWith('(') ? 'the subquery result' : base.split(/\s+/)[0]
+  add('FROM', `FROM ${base}`, first, `Start with every row of ${baseName}: ${plural(first.rows.length, 'row')}.`)
   prevRows = first.rows.length
   joins.forEach((j, i) => {
     const t = query(db, `SELECT ${projection(refs, i + 1)} FROM ${fromSql(i + 1)}`)
@@ -239,7 +374,8 @@ function selectRun(db: Database, q: string): SqlRun {
   const tail = `${group ? ` GROUP BY ${group}` : ''}${group && having ? ` HAVING ${having}` : ''}`
   const selectSql = `SELECT ${sel} ${source}${tail}`
   const selected = query(db, selectSql)
-  const aggregate = !group && /\b(count|sum|avg|min|max)\s*\(/i.test(sel)
+  const ownSel = subqueries(sel).reduce((t, x) => t.replace(x.inner, ''), sel) // ignore aggregates inside subqueries
+  const aggregate = !group && /\b(count|sum|avg|min|max)\s*\(/i.test(ownSel)
   add('SELECT', `SELECT ${sel}`, selected, aggregate ? 'The aggregate folds all the rows into one result row.' : `Only now are the columns picked: ${sel}.`)
   if (order) {
     add('ORDER BY', `ORDER BY ${order}`, query(db, `${selectSql} ORDER BY ${order}`), `Sort the rows by ${order}.`)
@@ -249,6 +385,58 @@ function selectRun(db: Database, q: string): SqlRun {
     add('LIMIT', `LIMIT ${limit}`, lim, `Keep only the first ${plural(lim.rows.length, 'row')}.`)
   }
   return { query: q, stages }
+}
+
+/* ---------------- WITH ---------------- */
+
+/**
+ * WITH a AS (...), b AS (...) SELECT ...: each named block becomes a temporary view and is
+ * shown as its own stage, then the main SELECT is broken down as usual. The views are dropped after.
+ */
+function withRun(db: Database, q: string): SqlRun {
+  const fallback = (why: string): SqlRun => ({
+    query: q,
+    stages: [{ name: 'SELECT', clause: q, result: query(db, q), explanation: `${why} Only the final result is shown.` }],
+  })
+  if (/^with\s+recursive\b/i.test(q)) return fallback('WITH RECURSIVE builds its result by running the block again and again on its own output.')
+
+  const ctes: { name: string; cols: string; body: string }[] = []
+  let rest = q.replace(/^with\s+/i, '')
+  for (;;) {
+    const head = /^"?([A-Za-z_]\w*)"?\s*(\([^()]*\))?\s*as\s*(?:(?:not\s+)?materialized\s*)?\(/i.exec(rest)
+    if (!head) return fallback('This WITH block has a shape the step view does not read yet.')
+    const open = head[0].length - 1
+    const end = closeParen(rest, open)
+    if (end < 0) throw new Error('syntax error: a bracket in the WITH block is not closed')
+    ctes.push({ name: head[1], cols: head[2] ?? '', body: rest.slice(open + 1, end).trim() })
+    rest = rest.slice(end + 1).trim()
+    if (rest.startsWith(',')) rest = rest.slice(1).trim()
+    else break
+  }
+  if (!/^select\b/i.test(rest)) return fallback('The main statement after WITH is not a SELECT.')
+
+  const made: string[] = []
+  try {
+    const stages: SqlStage[] = []
+    for (const c of ctes) {
+      db.run(`CREATE TEMP VIEW "${c.name}"${c.cols} AS ${c.body}`)
+      made.push(c.name)
+      const t = query(db, `SELECT * FROM "${c.name}"`)
+      stages.push({
+        name: 'WITH',
+        clause: `${c.name} AS (${c.body})`,
+        result: t,
+        explanation: `First, build the named result "${c.name}": ${plural(t.rows.length, 'row')}. From here on the query can use it like a table.`,
+      })
+    }
+    const main = selectRun(db, rest)
+    return { query: q, stages: [...stages, ...main.stages] }
+  } catch (err) {
+    if (!made.length && /already exists/i.test(String(err))) return fallback('A WITH name here is the same as a real table name.')
+    throw err
+  } finally {
+    for (const v of made.reverse()) db.run(`DROP VIEW IF EXISTS temp."${v}"`)
+  }
 }
 
 /* ---------------- INSERT / UPDATE / DELETE ---------------- */
@@ -304,8 +492,9 @@ export function runQuery(db: Database, raw: string): SqlRun {
   const kind = /^\s*(\w+)/.exec(q)?.[1].toLowerCase()
   try {
     if (kind === 'select') return selectRun(db, q)
+    if (kind === 'with') return withRun(db, q)
     if (kind === 'insert' || kind === 'update' || kind === 'delete') return crudRun(db, q, kind)
-    return { query: raw, stages: [], error: 'The playground runs SELECT, INSERT, UPDATE and DELETE. Start your statement with one of those.' }
+    return { query: raw, stages: [], error: 'The playground runs SELECT (optionally after WITH), INSERT, UPDATE and DELETE. Start your statement with one of those.' }
   } catch (err) {
     return { query: raw, stages: [], error: friendlyError(err) }
   }

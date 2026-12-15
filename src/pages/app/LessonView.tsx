@@ -6,6 +6,9 @@ import { btn } from '../../components/ui'
 import { BankScene } from '../../components/BankScene'
 import { Quiz } from '../../components/Quiz'
 import { SqlScene } from '../../components/SqlScene'
+import { JoinScene } from '../../components/dbms/JoinScene'
+import { NormalizeScene } from '../../components/dbms/NormalizeScene'
+import { IndexScene } from '../../components/dbms/IndexScene'
 import { CRUD_SEED, CRUD_STEPS, lessonContent } from '../../data/lessonContent'
 import { CodeLines } from '../../components/CodeLines'
 import { lessonBySlug, lessons } from '../../data/lessons'
@@ -58,10 +61,22 @@ export default function LessonView() {
         </div>
       )}
 
-      {content.scene && (
+      {(content.scene || content.sqlScene) && (
         <section className="mt-8" aria-labelledby="watch">
           <h2 id="watch" className="mb-3 text-xl font-semibold">Watch it</h2>
-          {content.scene === 'crud' ? <SqlScene seed={CRUD_SEED} steps={CRUD_STEPS} title="CRUD on a books table" /> : <BankScene />}
+          {content.sqlScene ? (
+            <SqlScene key={lesson.slug} {...content.sqlScene} />
+          ) : content.scene === 'crud' ? (
+            <SqlScene seed={CRUD_SEED} steps={CRUD_STEPS} title="CRUD on a books table" />
+          ) : content.scene === 'join' ? (
+            <JoinScene />
+          ) : content.scene === 'normalize' ? (
+            <NormalizeScene />
+          ) : content.scene === 'index' ? (
+            <IndexScene />
+          ) : (
+            <BankScene />
+          )}
           {content.facts && (
             <dl className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
               {content.facts.map(([term, text]) => (

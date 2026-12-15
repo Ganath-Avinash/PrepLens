@@ -51,6 +51,10 @@ export type SqlStageName =
   | 'FROM' | 'JOIN' | 'WHERE' | 'GROUP BY' | 'HAVING' | 'SELECT' | 'ORDER BY' | 'LIMIT'
   /** Data-change statements (CRUD): the table before, then the change. */
   | 'BEFORE' | 'INSERT' | 'UPDATE' | 'DELETE'
+  /** A subquery or a WITH block, run on its own before the query that uses it. */
+  | 'SUBQUERY' | 'WITH'
+  /** Set operators that combine the results of two SELECTs. */
+  | 'UNION' | 'UNION ALL' | 'INTERSECT' | 'EXCEPT'
 
 export type SqlCell = string | number | null
 

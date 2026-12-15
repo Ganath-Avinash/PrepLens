@@ -1,3 +1,5 @@
+import { dbmsLessons } from './dbmsLessons'
+
 export type LessonTrack = 'python' | 'sql'
 
 export interface Lesson {
@@ -126,6 +128,7 @@ UPDATE students
 SET score = score - 10
 WHERE id = 1;`,
   },
+  ...dbmsLessons,
 ]
 
 export function lessonBySlug(slug: string | undefined) {
