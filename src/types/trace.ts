@@ -55,6 +55,8 @@ export type SqlStageName =
   | 'SUBQUERY' | 'WITH'
   /** Set operators that combine the results of two SELECTs. */
   | 'UNION' | 'UNION ALL' | 'INTERSECT' | 'EXCEPT'
+  /** Window functions (OVER), and the rounds of a WITH RECURSIVE block. */
+  | 'WINDOW' | 'RECURSE'
 
 export type SqlCell = string | number | null
 
@@ -77,6 +79,16 @@ export interface SqlStage {
   added?: number[]
   /** One plain sentence: what this stage did to the rows. */
   explanation: string
+  /** A stable id per row of `result` (see engine/sql/ids.ts), so rows can be animated between stages. */
+  ids?: string[]
+  /** The same for the rows of `input`. */
+  inputIds?: string[]
+  /** Once rows are grouped: which group each earlier row id was folded into. */
+  groupOf?: Record<string, string>
+  /** Window functions: which partition each shown row belongs to (0, 1, 2, …), drawn as colour bands. */
+  bands?: number[]
+  /** Columns this stage computed (window functions), drawn highlighted. */
+  marked?: number[]
 }
 
 export interface SqlRun {

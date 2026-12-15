@@ -13,7 +13,7 @@ export function decodeCode(s: string | null): string | null {
 }
 
 export async function copyShareLink(path: string, code: string): Promise<boolean> {
-  const url = `${location.origin}${path}?code=${encodeCode(code)}`
+  const url = `${location.origin}${path}${path.includes('?') ? '&' : '?'}code=${encodeCode(code)}`
   try {
     await navigator.clipboard.writeText(url)
     return true
