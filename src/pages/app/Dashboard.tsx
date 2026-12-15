@@ -82,18 +82,18 @@ export default function Dashboard() {
 
         {/* Tools */}
         <section aria-labelledby="tools" className="xl:col-span-2">
-          <h2 id="tools" className="mb-3 text-sm font-medium text-ink-3">Visualizers</h2>
+          <h2 id="tools" className="mb-3 text-sm font-medium text-ink-3">Playgrounds</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <ToolLink
-              to="/app/python"
+              to="/app/dsa/playground"
               icon={<Code2 />}
-              title="Python visualizer"
+              title="DSA playground"
               body="Step through any program. See variables, the call stack and objects on the heap."
             />
             <ToolLink
-              to="/app/sql"
+              to="/app/dbms/playground"
               icon={<Database />}
-              title="SQL visualizer"
+              title="DBMS playground"
               body="Run a query on the sample school database and see the table after every clause."
             />
           </div>

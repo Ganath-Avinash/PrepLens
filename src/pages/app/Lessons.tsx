@@ -13,16 +13,25 @@ const FILTERS: { value: LessonTrack | 'all'; label: string }[] = [
   { value: 'sql', label: 'SQL' },
 ]
 
-export default function Lessons() {
+const CATEGORY = {
+  python: { title: 'DSA: Learn', blurb: 'Animated lessons on data structures and algorithms, in Python. Each one ends with code to step through.' },
+  sql: { title: 'DBMS: Learn', blurb: 'Animated lessons on how SQL queries and databases work. Each one ends with a query to step through.' },
+} as const
+
+export default function Lessons({ track }: { track?: LessonTrack }) {
   const { user } = useAuth()
   const [filter, setFilter] = useState<LessonTrack | 'all'>('all')
   const done = new Set(user ? getCompleted(user.id) : [])
-  const shown = lessons.filter((l) => filter === 'all' || l.track === filter)
+  const shown = lessons.filter((l) => (track ?? filter) === 'all' || l.track === (track ?? filter))
 
   return (
     <>
-      <PageHeader title="Lessons" description="Short, hands-on lessons. Each one ends with a program to step through and a question." />
+      <PageHeader
+        title={track ? CATEGORY[track].title : 'Lessons'}
+        description={track ? CATEGORY[track].blurb : 'Short, hands-on lessons. Each one ends with a program to step through and a question.'}
+      />
       <div className="px-5 py-6 sm:px-8">
+        {!track && (
         <div role="radiogroup" aria-label="Filter by track" className="inline-flex rounded-lg border border-line bg-surface p-1">
           {FILTERS.map((f) => (
             <button
@@ -39,8 +48,9 @@ export default function Lessons() {
             </button>
           ))}
         </div>
+        )}
 
-        <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className={`${track ? '' : 'mt-6'} grid gap-4 md:grid-cols-2 xl:grid-cols-3`}>
           {shown.map((l) => (
             <li key={l.slug}>
               <Link

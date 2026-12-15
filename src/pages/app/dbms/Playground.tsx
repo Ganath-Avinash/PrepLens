@@ -1,0 +1,209 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { AlertCircle, Loader2, Play, Table2 } from 'lucide-react'
+import { PageHeader } from '../AppShell'
+import { btn } from '../../../components/ui'
+import { StageTable } from '../../../components/StageTable'
+import { PlayerBar } from '../../../engine/player/PlayerBar'
+import { usePlayer } from '../../../engine/player/usePlayer'
+import { freshDb, loadSql } from '../../../engine/sql/db'
+import { SCHEMA } from '../../../engine/sql/seed'
+import { runQuery } from '../../../engine/sql/stages'
+import { sqlExamples } from '../../../data/sqlExamples'
+import { lessonBySlug } from '../../../data/lessons'
+import type { SqlRun } from '../../../types/trace'
+
+const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim()
+
+export default function DbmsPlayground() {
+  const [params] = useSearchParams()
+  const fromLesson = lessonBySlug(params.get('lesson') ?? undefined)
+  const [query, setQuery] = useState(fromLesson?.starter ?? sqlExamples[0].sql)
+  const [run, setRun] = useState<SqlRun | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const editor = useRef<HTMLTextAreaElement>(null)
+  const stages = run?.stages ?? []
+  const player = usePlayer(stages.length)
+
+  const execute = useCallback(
+    async (sql: string) => {
+      const db = await freshDb() // every run starts from the original sample data
+      try {
+        setRun(runQuery(db, sql))
+        player.reset()
+      } finally {
+        db.close()
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+
+  // Load the SQL engine, then run whatever is in the editor so the page is never empty.
+  const initial = useRef(query)
+  useEffect(() => {
+    loadSql()
+      .then(() => execute(initial.current))
+      .catch(() => setLoadError('The SQL engine could not load. Check your connection and reload the page.'))
+      .finally(() => setLoading(false))
+  }, [execute])
+
+  const insertText = (text: string) => {
+    const el = editor.current
+    const s = el?.selectionStart ?? query.length
+    const e = el?.selectionEnd ?? s
+    setQuery(query.slice(0, s) + text + query.slice(e))
+    requestAnimationFrame(() => {
+      el?.focus()
+      el?.setSelectionRange(s + text.length, s + text.length)
+    })
+  }
+
+  const stage = stages[player.index]
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <PageHeader
+        title="SQL playground"
+        description="Write a query on the sample school database, then step through how it runs, clause by clause."
+        actions={
+          <>
+            <label className="sr-only" htmlFor="sql-example">Load an example</label>
+            <select
+              id="sql-example"
+              className="rounded-lg border border-line bg-surface px-3 py-2 text-[15px] text-ink"
+              defaultValue=""
+              onChange={(e) => {
+                const ex = sqlExamples.find((x) => x.id === e.target.value)
+                if (ex) {
+                  setQuery(ex.sql)
+                  execute(ex.sql)
+                }
+              }}
+            >
+              <option value="" disabled>Load an example</option>
+              {sqlExamples.map((ex) => (
+                <option key={ex.id} value={ex.id}>{ex.label}</option>
+              ))}
+            </select>
+            <button type="button" className={btn.primary} onClick={() => execute(query)} disabled={loading}>
+              {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
+              Run query
+            </button>
+          </>
+        }
+      />
+
+      <div className="grid gap-4 px-5 py-5 sm:px-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
+        {/* Tables: click a name to put it in the query */}
+        <aside aria-label="Database tables" className="rounded-2xl border border-line bg-surface p-4 lg:self-start">
+          <h2 className="mb-3 text-sm font-semibold">Tables</h2>
+          <ul className="flex flex-col gap-4">
+            {SCHEMA.map((t) => (
+              <li key={t.table}>
+                <button type="button" onClick={() => insertText(t.table)} className="flex items-center gap-2 font-mono text-[13px] font-semibold hover:text-trace" title={`Insert ${t.table}`}>
+                  <Table2 className="size-4 text-trace" aria-hidden="true" />
+                  {t.table}
+                </button>
+                <ul className="mt-1 border-l border-line pl-3 font-mono text-[12px] text-ink-3">
+                  {t.columns.map((c) => (
+                    <li key={c}>
+                      <button type="button" onClick={() => insertText(c)} className="py-0.5 hover:text-ink" title={`Insert ${c}`}>
+                        {c}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-xs leading-relaxed text-ink-3">Every run starts from this original data, so an INSERT or DELETE never carries over.</p>
+        </aside>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <section aria-label="Query" className="overflow-hidden rounded-2xl border border-line">
+            <div className="flex items-center justify-between bg-code-bg px-4 py-2 text-[13px] text-code-dim">
+              <span className="font-mono">query.sql</span>
+              <span>SQLite</span>
+            </div>
+            <label htmlFor="sql-code" className="sr-only">SQL query</label>
+            <textarea
+              id="sql-code"
+              ref={editor}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                  e.preventDefault()
+                  execute(query)
+                }
+              }}
+              spellCheck={false}
+              rows={6}
+              className="block w-full resize-y bg-code-bg px-4 py-3 font-mono text-[13px] leading-[1.7] text-code-ink caret-mark focus:outline-none"
+            />
+            <p className="border-t border-white/10 bg-code-bg px-4 py-1.5 text-xs text-code-dim">Ctrl + Enter to run</p>
+          </section>
+
+          {loadError && <ErrorBox>{loadError}</ErrorBox>}
+          {run?.error && <ErrorBox>{run.error}</ErrorBox>}
+          {loading && !loadError && <p className="text-sm text-ink-3" role="status">Loading the SQL engine…</p>}
+
+          {stage && (
+            <section aria-label="Step through the query" className="flex flex-col gap-3">
+              <div className="grid gap-3 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+                {/* The stages, in the order SQL runs them */}
+                <div className="rounded-2xl bg-code-bg p-3 font-mono text-[13px]">
+                  <p className="px-2 pb-2 pt-1 font-sans text-[13px] text-code-dim">Runs in this order</p>
+                  <ol className="flex flex-col gap-1">
+                    {stages.map((s, i) => {
+                      const active = i === player.index
+                      return (
+                        <li key={i}>
+                          <button
+                            type="button"
+                            onClick={() => player.goTo(i)}
+                            aria-current={active ? 'step' : undefined}
+                            className={`flex w-full items-start gap-3 rounded-md px-2 py-2 text-left transition-colors ${
+                              active ? 'bg-mark text-mark-ink' : i < player.index ? 'text-code-ink hover:bg-white/5' : 'text-code-dim hover:bg-white/5'
+                            }`}
+                          >
+                            <span className={`w-4 shrink-0 text-right tabular-nums ${active ? 'text-mark-ink/60' : 'text-code-dim'}`}>{i + 1}</span>
+                            <span className="min-w-0 break-words">{oneLine(s.clause)}</span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ol>
+                </div>
+
+                {/* The table after the chosen stage */}
+                <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+                  <p className="text-sm font-semibold">
+                    <span className="font-mono">{stage.name}</span>
+                    <span className="ml-2 font-normal text-ink-3">
+                      {stage.dropped?.length ? `${stage.dropped.length} dropped` : `${(stage.input && stage.dropped ? stage.result : stage.result).rows.length} rows`}
+                    </span>
+                  </p>
+                  <StageTable stage={stage} />
+                  <p className="text-[15px] leading-snug text-ink" aria-live="polite">{stage.explanation}</p>
+                </div>
+              </div>
+              <PlayerBar player={player} unit="Stage" />
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ErrorBox({ children }: { children: string }) {
+  return (
+    <div role="alert" className="flex items-start gap-2 rounded-lg border border-drop/40 bg-drop/8 px-3.5 py-3 text-sm text-ink">
+      <AlertCircle className="mt-0.5 size-4 shrink-0 text-drop" aria-hidden="true" />
+      <span>{children}</span>
+    </div>
+  )
+}

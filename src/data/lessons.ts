@@ -100,7 +100,7 @@ LEFT JOIN courses c ON c.id = e.course_id;`,
     starter: `SELECT city, COUNT(*) AS students, AVG(score) AS avg_score
 FROM students
 GROUP BY city
-HAVING COUNT(*) > 1;`,
+HAVING COUNT(*) > 2;`,
   },
 ]
 

@@ -22,7 +22,7 @@ export default function LessonView() {
   const idx = lessons.indexOf(lesson)
   const prev = lessons[idx - 1]
   const next = lessons[idx + 1]
-  const tool = lesson.track === 'python' ? '/app/python' : '/app/sql'
+  const tool = lesson.track === 'python' ? '/app/dsa/playground' : '/app/dbms/playground'
 
   const toggleDone = () => {
     setCompleted(user.id, lesson.slug, !done)
@@ -32,7 +32,7 @@ export default function LessonView() {
   return (
     <article className="mx-auto max-w-3xl px-5 py-7 sm:px-8">
       <nav aria-label="Breadcrumb" className="text-sm text-ink-3">
-        <Link to="/app/lessons" className="hover:text-ink">Lessons</Link>
+        <Link to={lesson.track === 'python' ? '/app/dsa/learn' : '/app/dbms/learn'} className="hover:text-ink">{lesson.track === 'python' ? 'DSA' : 'DBMS'}</Link>
         <span className="mx-2" aria-hidden="true">/</span>
         <span aria-current="page">{lesson.title}</span>
       </nav>
@@ -66,7 +66,7 @@ export default function LessonView() {
           <CodeLines code={lesson.starter} lang={lesson.track} />
         </div>
         <Link to={`${tool}?lesson=${lesson.slug}`} className={`${btn.primary} mt-4`}>
-          Open in the {lesson.track === 'python' ? 'Python' : 'SQL'} visualizer
+          Open in the {lesson.track === 'python' ? 'DSA' : 'DBMS'} playground
         </Link>
       </section>
 

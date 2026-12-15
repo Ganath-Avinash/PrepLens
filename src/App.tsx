@@ -8,8 +8,8 @@ import SignIn from './pages/auth/SignIn'
 import SignUp from './pages/auth/SignUp'
 import AppShell, { RequireAuth } from './pages/app/AppShell'
 import Dashboard from './pages/app/Dashboard'
-import PythonVisualizer from './pages/app/PythonVisualizer'
-import SqlVisualizer from './pages/app/SqlVisualizer'
+import DsaPlayground from './pages/app/dsa/Playground'
+import DbmsPlayground from './pages/app/dbms/Playground'
 import Lessons from './pages/app/Lessons'
 import LessonView from './pages/app/LessonView'
 import Profile from './pages/app/Profile'
@@ -50,8 +50,12 @@ export default function App() {
               }
             >
               <Route index element={<Dashboard />} />
-              <Route path="python" element={<PythonVisualizer />} />
-              <Route path="sql" element={<SqlVisualizer />} />
+              <Route path="dsa/learn" element={<Lessons track="python" />} />
+              <Route path="dsa/playground" element={<DsaPlayground />} />
+              <Route path="dbms/learn" element={<Lessons track="sql" />} />
+              <Route path="dbms/playground" element={<DbmsPlayground />} />
+              <Route path="python" element={<Navigate to="/app/dsa/playground" replace />} />
+              <Route path="sql" element={<Navigate to="/app/dbms/playground" replace />} />
               <Route path="lessons" element={<Lessons />} />
               <Route path="lessons/:slug" element={<LessonView />} />
               <Route path="profile" element={<Profile />} />

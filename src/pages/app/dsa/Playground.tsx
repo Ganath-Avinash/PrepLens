@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, MessageCircleQuestion, Play } from 'lucide-react'
-import { PageHeader, PreviewNote } from './AppShell'
-import { btn } from '../../components/ui'
-import { lessonBySlug, lessons } from '../../data/lessons'
+import { PageHeader, PreviewNote } from '../AppShell'
+import { btn } from '../../../components/ui'
+import { lessonBySlug, lessons } from '../../../data/lessons'
 
 const examples = lessons.filter((l) => l.track === 'python')
 
@@ -15,7 +15,7 @@ const examples = lessons.filter((l) => l.track === 'python')
     2. "Visualize" posts the code to a Pyodide Web Worker that returns a Trace.
     3. Step controls move an index through trace.steps; panels render steps[i].
 */
-export default function PythonVisualizer() {
+export default function DsaPlayground() {
   const [params] = useSearchParams()
   const fromLesson = lessonBySlug(params.get('lesson') ?? undefined)
   const [code, setCode] = useState(fromLesson?.starter ?? examples[0].starter)
