@@ -14,7 +14,7 @@ const NAV_GROUPS: { label: string | null; items: { to: string; label: string; ic
     items: [
       { to: '/app/dbms/learn', label: 'Learn', icon: BookOpen },
       { to: '/app/dbms/playground', label: 'Playground', icon: Database },
-      { to: '/app/dbms/interview', label: 'Interview prep', icon: Briefcase },
+      { to: '/app/dbms/interview', label: 'SQL interview', icon: Briefcase },
     ],
   },
   {
