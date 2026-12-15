@@ -167,7 +167,7 @@ export function NormalizeScene() {
           <li key={f} className="flex items-center gap-1.5">
             <span
               aria-current={i === at ? 'step' : undefined}
-              className={`rounded-md px-2.5 py-1 font-mono font-semibold transition-colors ${i === at ? 'bg-ink text-paper' : i < at ? 'bg-keep/15 text-ink' : 'bg-paper-2 text-ink-3'}`}
+              className={`rounded-md px-2.5 py-1 font-mono font-semibold transition-colors ${i === at ? 'bg-ink text-on-ink' : i < at ? 'bg-keep/15 text-ink' : 'bg-paper-2 text-ink-3'}`}
             >
               {f}
             </span>

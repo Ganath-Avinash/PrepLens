@@ -157,7 +157,7 @@ ${t.id === 'FULL' ? 'FULL OUTER' : t.id} JOIN enrollments e
               setType(x.id)
               player.reset()
             }}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${x.id === type ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink'}`}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${x.id === type ? 'bg-ink text-on-ink' : 'text-ink-2 hover:text-ink'}`}
           >
             {x.label}
           </button>

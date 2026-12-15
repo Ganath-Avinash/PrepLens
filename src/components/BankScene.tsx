@@ -79,7 +79,7 @@ export function BankScene() {
               setSid(s.id)
               player.reset()
             }}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${s.id === sid ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink'}`}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${s.id === sid ? 'bg-ink text-on-ink' : 'text-ink-2 hover:text-ink'}`}
           >
             {s.label}
           </button>

@@ -146,7 +146,7 @@ export default function DbmsPlayground() {
             <section aria-label="Step through the query" className="flex flex-col gap-3">
               <div className="grid gap-3 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
                 {/* The stages, in the order SQL runs them */}
-                <div className="rounded-2xl bg-code-bg p-3 font-mono text-[13px]">
+                <div className="rounded-2xl bg-code-bg p-3 font-mono text-[13px] md:self-start">
                   <p className="px-2 pb-2 pt-1 font-sans text-[13px] text-code-dim">Runs in this order</p>
                   <ol className="flex flex-col gap-1">
                     {stages.map((s, i) => {

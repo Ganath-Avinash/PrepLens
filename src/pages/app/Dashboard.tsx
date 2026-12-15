@@ -4,9 +4,10 @@ import { ArrowUpRight, CheckCircle2, Circle, Code2, Database } from 'lucide-reac
 import { PageHeader } from './AppShell'
 import { btn } from '../../components/ui'
 import { lessons } from '../../data/lessons'
+import type { LessonTrack } from '../../data/lessons'
 import { useAuth } from '../../lib/auth'
 import { useProgress } from '../../progress/useProgress'
-import { RecentActivity, StreakCard, TrackProgress } from '../../progress/widgets'
+import { RecentActivity, StreakCard } from '../../progress/widgets'
 
 function greeting() {
   const h = new Date().getHours()
@@ -20,6 +21,11 @@ export default function Dashboard() {
   if (!user) return null
   return <DashboardFor user={user} />
 }
+
+const TRACKS: { track: LessonTrack; title: string; icon: ReactNode; to: string }[] = [
+  { track: 'python', title: 'DSA with Python', icon: <Code2 />, to: '/app/dsa/learn' },
+  { track: 'sql', title: 'DBMS with SQL', icon: <Database />, to: '/app/dbms/learn' },
+]
 
 function DashboardFor({ user }: { user: NonNullable<ReturnType<typeof useAuth>['user']> }) {
   const progress = useProgress(user.id)
@@ -35,84 +41,95 @@ function DashboardFor({ user }: { user: NonNullable<ReturnType<typeof useAuth>['
     <>
       <PageHeader title={`${greeting()}, ${firstName}`} description="Pick up a lesson, or open a visualizer and paste your own code." />
 
-      <div className="grid gap-6 px-5 py-7 sm:px-8 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        {/* Continue */}
-        <section aria-labelledby="continue" className="rounded-2xl border border-line bg-surface p-6">
-          <h2 id="continue" className="text-sm font-medium text-ink-3">
-            {next ? 'Up next' : 'All lessons done'}
-          </h2>
-          {next ? (
-            <>
-              <p className="mt-2 text-2xl font-bold tracking-tight">{next.title}</p>
-              <p className="mt-2 max-w-[55ch] text-ink-2">{next.summary}</p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <Link to={`/app/lessons/${next.slug}`} className={btn.primary}>
-                  Start lesson
-                </Link>
-                <span className="text-sm text-ink-3">
-                  {next.track === 'python' ? 'Python' : 'SQL'}, about {next.minutes} minutes
-                </span>
-              </div>
-            </>
-          ) : (
-            <p className="mt-2 text-ink-2">You finished every lesson. Try your own code in a visualizer.</p>
-          )}
-        </section>
-
-        {/* Progress */}
-        <section aria-labelledby="progress" className="rounded-2xl border border-line bg-surface p-6">
-          <div className="flex items-baseline justify-between">
-            <h2 id="progress" className="text-sm font-medium text-ink-3">Your progress</h2>
-            <span className="text-sm tabular-nums text-ink-2">
-              {done.size} of {lessons.length}
-            </span>
-          </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-paper-2" role="progressbar" aria-valuemin={0} aria-valuemax={lessons.length} aria-valuenow={done.size} aria-label="Lessons completed">
-            <div className="h-full rounded-full bg-keep transition-[width]" style={{ width: `${(done.size / lessons.length) * 100}%` }} />
-          </div>
-          <ul className="mt-4 flex flex-col gap-1.5">
-            {lessons.map((l) => (
-              <li key={l.slug}>
-                <Link to={`/app/lessons/${l.slug}`} className="flex items-center gap-2.5 rounded-md py-1 text-[15px] text-ink-2 hover:text-ink">
-                  {done.has(l.slug) ? (
-                    <CheckCircle2 className="size-4 text-keep" aria-label="Done" />
-                  ) : (
-                    <Circle className="size-4 text-ink-3" aria-label="Not started" />
-                  )}
-                  {l.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Streak, per-track progress, recent activity */}
-        <div className="grid gap-6 md:grid-cols-2 xl:col-span-2 xl:grid-cols-3">
+      <div className="flex flex-col gap-6 px-5 py-6 sm:px-8">
+        {/* Row 1: what to do next, and the streak. Both stretch to the same height. */}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <section aria-labelledby="continue" className="flex flex-col justify-between gap-6 rounded-2xl border border-line bg-surface p-6">
+            <div>
+              <h2 id="continue" className="text-sm font-medium text-ink-3">
+                {next ? 'Up next' : 'All lessons done'}
+              </h2>
+              {next ? (
+                <>
+                  <p className="mt-2 text-2xl font-bold tracking-tight">{next.title}</p>
+                  <p className="mt-2 max-w-[55ch] text-ink-2">{next.summary}</p>
+                </>
+              ) : (
+                <p className="mt-2 text-ink-2">You finished every lesson. Try your own code in a visualizer.</p>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {next ? (
+                <>
+                  <Link to={`/app/lessons/${next.slug}`} className={btn.primary}>
+                    Start lesson
+                  </Link>
+                  <span className="text-sm text-ink-3">
+                    {next.track === 'python' ? 'Python' : 'SQL'}, about {next.minutes} minutes
+                  </span>
+                </>
+              ) : (
+                <Link to="/app/dsa/playground" className={btn.primary}>Open the playground</Link>
+              )}
+            </div>
+          </section>
           <StreakCard p={progress} />
-          <TrackProgress p={progress} />
-          <div className="md:col-span-2 xl:col-span-1">
-            <RecentActivity p={progress} limit={5} />
-          </div>
         </div>
 
-        {/* Tools */}
-        <section aria-labelledby="tools" className="xl:col-span-2">
-          <h2 id="tools" className="mb-3 text-sm font-medium text-ink-3">Playgrounds</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            <ToolLink
-              to="/app/dsa/playground"
-              icon={<Code2 />}
-              title="DSA playground"
-              body="Step through any program. See variables, the call stack and objects on the heap."
-            />
-            <ToolLink
-              to="/app/dbms/playground"
-              icon={<Database />}
-              title="DBMS playground"
-              body="Run a query on the sample school database and see the table after every clause."
-            />
+        {/* Row 2: the two playgrounds. */}
+        <section aria-labelledby="tools" className="flex flex-col gap-3">
+          <h2 id="tools" className="text-sm font-medium text-ink-2">Playgrounds</h2>
+          <div className="grid gap-6 md:grid-cols-2">
+            <ToolLink to="/app/dsa/playground" icon={<Code2 />} title="DSA playground" body="Step through any Python program. See variables, the call stack and objects." />
+            <ToolLink to="/app/dbms/playground" icon={<Database />} title="DBMS playground" body="Run a query on the sample school database and see the table after every clause." />
           </div>
         </section>
+
+        {/* Row 3: one card per track, each with its own progress and lesson list. */}
+        <section aria-labelledby="tracks" className="flex flex-col gap-3">
+          <h2 id="tracks" className="text-sm font-medium text-ink-2">Your lessons</h2>
+          <div className="grid gap-6 md:grid-cols-2">
+            {TRACKS.map(({ track, title, icon, to }) => {
+              const list = lessons.filter((l) => l.track === track)
+              const count = list.filter((l) => done.has(l.slug)).length
+              return (
+                <div key={track} className="flex flex-col rounded-2xl border border-line bg-surface p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="flex items-center gap-2.5 font-semibold">
+                      <span className="grid size-8 place-items-center rounded-lg bg-code-bg text-mark [&>svg]:size-4" aria-hidden="true">{icon}</span>
+                      {title}
+                    </h3>
+                    <span className="text-sm tabular-nums text-ink-2">{count} of {list.length}</span>
+                  </div>
+                  <div
+                    className="mt-4 h-1.5 overflow-hidden rounded-full bg-paper-2"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={list.length}
+                    aria-valuenow={count}
+                    aria-label={`${title} lessons completed`}
+                  >
+                    <div className="h-full rounded-full bg-keep transition-[width]" style={{ width: `${list.length ? (count / list.length) * 100 : 0}%` }} />
+                  </div>
+                  <ul className="mt-3 flex flex-1 flex-col">
+                    {list.map((l) => (
+                      <li key={l.slug}>
+                        <Link to={`/app/lessons/${l.slug}`} className="flex items-center gap-3 rounded-lg px-2 py-1.5 text-[15px] text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink">
+                          {done.has(l.slug) ? <CheckCircle2 className="size-4 shrink-0 text-keep" aria-label="Done" /> : <Circle className="size-4 shrink-0 text-ink-3" aria-label="Not started" />}
+                          <span className="flex-1">{l.title}</span>
+                          <span className="text-xs tabular-nums text-ink-3">{l.minutes} min</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link to={to} className="mt-3 self-start text-sm font-medium text-trace hover:underline">Open all {title} lessons</Link>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+
+        <RecentActivity p={progress} limit={5} />
       </div>
     </>
   )
@@ -120,19 +137,16 @@ function DashboardFor({ user }: { user: NonNullable<ReturnType<typeof useAuth>['
 
 function ToolLink({ to, icon, title, body }: { to: string; icon: ReactNode; title: string; body: string }) {
   return (
-    <Link
-      to={to}
-      className="group flex items-start gap-4 rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-ink-3"
-    >
-      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-code-bg text-mark [&>svg]:size-5" aria-hidden="true">
+    <Link to={to} className="group flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-ink-3">
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-code-bg text-mark [&>svg]:size-5" aria-hidden="true">
         {icon}
       </span>
-      <span className="flex-1">
+      <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 font-semibold">
           {title}
           <ArrowUpRight className="size-4 text-ink-3 transition-colors group-hover:text-ink" aria-hidden="true" />
         </span>
-        <span className="mt-1 block text-ink-2">{body}</span>
+        <span className="mt-0.5 block text-[15px] text-ink-2">{body}</span>
       </span>
     </Link>
   )

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Database, Footprints, Layers, Undo2 } from 'lucide-react'
-import { Logo, ThemeToggle } from '../components/Brand'
+import { Logo } from '../components/Brand'
 import { TraceDemo } from '../components/TraceDemo'
 import { SqlStagesDemo } from '../components/SqlStagesDemo'
 import { btn } from '../components/ui'
@@ -11,7 +11,7 @@ import { useAuth } from '../lib/auth'
 export default function Landing() {
   const { user } = useAuth()
   return (
-    <div className="min-h-dvh bg-paper text-ink">
+    <div className="min-h-dvh text-ink">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
@@ -19,7 +19,7 @@ export default function Landing() {
 
       <main id="main">
         {/* ---------- Hero ---------- */}
-        <section className="grid-paper border-b border-line">
+        <section className="border-b border-line">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-14 md:pt-20 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
             <div>
               <h1 className="max-w-[13ch] text-[2.75rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl">
@@ -144,7 +144,7 @@ export default function Landing() {
         </section>
 
         {/* ---------- Closing call to action ---------- */}
-        <section className="grid-paper">
+        <section>
           <div className="mx-auto max-w-6xl px-5 py-24 text-center">
             <h2 className="mx-auto max-w-[20ch] text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
               Your next exam has code on it. Practice by watching it run.
@@ -184,7 +184,7 @@ function Feature({ icon, title, children }: { icon: ReactNode; title: string; ch
 
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -193,7 +193,6 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           <a href="/#lessons" className={btn.ghost}>Lessons</a>
         </nav>
         <div className="flex items-center gap-1.5">
-          <ThemeToggle />
           {signedIn ? (
             <Link to="/app" className={btn.primary}>Dashboard</Link>
           ) : (
@@ -215,7 +214,7 @@ function SiteFooter() {
         <Logo />
         <p>Built for the iQOO hackathon, 2026.</p>
         <nav aria-label="Footer" className="flex gap-5">
-          <Link to="/app/dbms/playground" className="hover:text-ink">Python visualizer</Link>
+          <Link to="/app/dsa/playground" className="hover:text-ink">Python visualizer</Link>
           <Link to="/app/dbms/playground" className="hover:text-ink">SQL visualizer</Link>
           <Link to="/signin" className="hover:text-ink">Sign in</Link>
         </nav>

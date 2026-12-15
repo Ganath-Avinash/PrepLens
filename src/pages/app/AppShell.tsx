@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { BookOpen, Code2, Database, LayoutDashboard, LogOut, Menu, UserRound, X } from 'lucide-react'
-import { Logo, ThemeToggle } from '../../components/Brand'
+import { Logo } from '../../components/Brand'
 import { isGuest, useAuth } from '../../lib/auth'
 import { PageErrorBoundary, PageLoading } from '../../components/PageLoading'
 
@@ -80,7 +80,7 @@ export default function AppShell() {
               onClick={() => setOpen(false)}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2 text-[15px] font-medium transition-colors ${
-                  isActive ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-paper-2 hover:text-ink'
+                  isActive ? 'bg-trace/15 font-semibold text-ink' : 'text-ink-2 hover:bg-paper-2 hover:text-ink'
                 }`
               }
             >
@@ -103,7 +103,6 @@ export default function AppShell() {
           <p className="truncate text-sm font-semibold">{user?.name}</p>
           <p className="truncate text-xs text-ink-3">{isGuest(user) ? 'Guest session' : user?.email}</p>
         </div>
-        <ThemeToggle />
       </div>
       {isGuest(user) && (
         <Link to="/signup" className="mt-3 block rounded-lg bg-paper-2 px-3 py-2 text-sm text-ink-2 hover:text-ink">
@@ -125,7 +124,7 @@ export default function AppShell() {
   )
 
   return (
-    <div className="min-h-dvh bg-paper text-ink lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="min-h-dvh text-ink lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
@@ -178,7 +177,7 @@ export default function AppShell() {
         </div>
       )}
 
-      <main id="main" tabIndex={-1} className="min-w-0 focus:outline-none">
+      <main id="main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-7xl focus:outline-none">
         <PageErrorBoundary resetKey={pathname}>
           <Suspense fallback={<PageLoading />}>
             <Outlet />
@@ -192,10 +191,10 @@ export default function AppShell() {
 /** Consistent page heading for app screens. */
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line px-5 pb-5 pt-7 sm:px-8">
+    <div className="flex flex-wrap items-end justify-between gap-4 px-5 pb-1 pt-8 sm:px-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-[65ch] text-ink-2">{description}</p>}
+        <h1 className="text-[28px] font-bold tracking-tight dark:[text-shadow:0_1px_14px_rgba(6,10,24,0.5)] sm:text-3xl">{title}</h1>
+        {description && <p className="mt-2 max-w-[65ch] text-[17px] text-ink-2 dark:[text-shadow:0_1px_14px_rgba(6,10,24,0.6)]">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
