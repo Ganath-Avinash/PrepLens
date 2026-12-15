@@ -11,10 +11,10 @@ export function loadSql(): Promise<SqlJsStatic> {
   return engine
 }
 
-/** A brand-new in-memory database holding the sample data. */
-export async function freshDb(): Promise<Database> {
+/** A brand-new in-memory database holding the sample data (or the given seed). */
+export async function freshDb(seed: string = SEED_SQL): Promise<Database> {
   const SQL = await loadSql()
   const db = new SQL.Database()
-  db.run(SEED_SQL)
+  db.run(seed)
   return db
 }
