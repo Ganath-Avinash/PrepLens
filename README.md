@@ -15,7 +15,7 @@
 ![Pyodide](https://img.shields.io/badge/Python-Pyodide-ffd43b?logo=python&logoColor=black)
 ![SQLite](https://img.shields.io/badge/SQL-SQLite%20WASM-003b57?logo=sqlite&logoColor=white)
 
-[Why](#why-it-is-needed) · [Features](#features) · [How it works](#how-it-works) · [Architecture](#architecture) · [Run locally](#run-it-locally) · [Roadmap](#roadmap)
+[Problem](#the-problem) · [Solution](#our-solution) · [Why](#why-it-is-needed) · [Features](#features) · [How it works](#how-it-works) · [Architecture](#architecture) · [Run locally](#run-it-locally) · [Roadmap](#roadmap)
 
 </div>
 
@@ -38,11 +38,32 @@
   </tr>
 </table>
 
+## The problem
+
+Students learning programming and databases can read code, but they cannot *see* it run. To answer "what does this loop print?" or "which rows does this query return?" they have to hold every variable, call and row in their head. Somewhere in the middle they slip, and the mistake only shows up in the exam or the interview.
+
+Tools that help are scattered. Most cover only Python *or* only SQL, many need an install or an account, and almost none explain *why* a step happened, only *what* happened.
+
+## Our solution
+
+YourPrepBuddy runs your code in the browser and shows it **one step at a time**, with everything that changed on screen:
+
+- **Python:** the running line, the call stack, every variable, and lists, linked lists and trees drawn as pictures.
+- **SQL:** the table after each clause, with the rows a `WHERE` removed still visible and struck through.
+- **Every step in words:** a plain-English sentence for each step, which can be read aloud, plus an optional AI tutor you can ask questions.
+- **Lessons and practice:** 19 short animated lessons with quizzes, and a predict mode where you guess the next line before it runs.
+
+It needs no install and no account, and it works on a phone.
+
+## Deployed link
+
+**Live app: <https://prototype-yourprepbuddy.vercel.app/>**
+
+Open it, choose **Continue as guest**, then try **DSA, Playground** and press **Visualize**. A 3-minute walkthrough is in [`docs/DEMO.md`](docs/DEMO.md).
+
 ## Why it is needed
 
-Most mistakes in exams and coding interviews come from guessing what a loop, a recursive call or a query does. A student reads the code, pictures the state in their head, and gets it wrong somewhere in the middle.
-
-Existing visualizers show either Python *or* SQL, need an install or an account, and rarely say *why* a step happened. YourPrepBuddy puts both in one place, runs entirely in the browser, and explains each step in plain English, out loud if you want.
+Seeing a program run is the fastest way to understand it, but only the best teachers can draw every step by hand, and nobody can do it for every student's own code. This tool does it automatically, for any program, any time. That turns debugging, exam revision and interview practice from guessing into checking, and it gives learners instant feedback without waiting for a teacher.
 
 Built for the **iQOO hackathon (December 2026)**.
 
