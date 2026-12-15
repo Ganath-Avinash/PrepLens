@@ -144,6 +144,7 @@ export function recordRun(track: LessonTrack) {
 export function resetProgress(userId: string) {
   localStorage.removeItem(statsKey(userId))
   localStorage.removeItem(lessonsKey(userId))
+  localStorage.removeItem(`ypb-review-${userId}`)
   notify()
 }
 

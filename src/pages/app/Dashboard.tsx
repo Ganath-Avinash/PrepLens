@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, CheckCircle2, Circle, Code2, Database } from 'lucide-react'
+import { ArrowUpRight, CheckCircle2, Circle, Code2, Database, RotateCcw } from 'lucide-react'
 import { PageHeader } from './AppShell'
 import { btn } from '../../components/ui'
 import { lessons } from '../../data/lessons'
@@ -8,6 +8,7 @@ import type { LessonTrack } from '../../data/lessons'
 import { useAuth } from '../../lib/auth'
 import { useProgress } from '../../progress/useProgress'
 import { RecentActivity, StreakCard } from '../../progress/widgets'
+import { useRevision } from '../../progress/useRevision'
 
 function greeting() {
   const h = new Date().getHours()
@@ -29,6 +30,7 @@ const TRACKS: { track: LessonTrack; title: string; icon: ReactNode; to: string }
 
 function DashboardFor({ user }: { user: NonNullable<ReturnType<typeof useAuth>['user']> }) {
   const progress = useProgress(user.id)
+  const revision = useRevision(user.id)
   const done = progress.completed
 
   // Suggest the first unfinished lesson in the learner's chosen track.
@@ -75,6 +77,8 @@ function DashboardFor({ user }: { user: NonNullable<ReturnType<typeof useAuth>['
           </section>
           <StreakCard p={progress} />
         </div>
+
+        <RevisionStrip due={revision.due.length} upcoming={revision.upcoming.length} lessons={revision.dueLessons.map((l) => l.title)} />
 
         {/* Row 2: the two playgrounds. */}
         <section aria-labelledby="tools" className="flex flex-col gap-3">
@@ -149,5 +153,31 @@ function ToolLink({ to, icon, title, body }: { to: string; icon: ReactNode; titl
         <span className="mt-0.5 block text-[15px] text-ink-2">{body}</span>
       </span>
     </Link>
+  )
+}
+
+/** Spaced-repetition reminder: how many missed quiz questions are due today. */
+function RevisionStrip({ due, upcoming, lessons }: { due: number; upcoming: number; lessons: string[] }) {
+  return (
+    <section aria-labelledby="revision" className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface px-5 py-4">
+      <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${due ? 'bg-mark text-mark-ink' : 'bg-code-bg text-mark'}`} aria-hidden="true">
+        <RotateCcw className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h2 id="revision" className="font-semibold">
+          {due ? `${due} ${due === 1 ? 'question' : 'questions'} due today` : 'Nothing to revise today'}
+        </h2>
+        <p className="truncate text-sm text-ink-2">
+          {due
+            ? `From ${lessons.slice(0, 3).join(', ')}${lessons.length > 3 ? ` and ${lessons.length - 3} more` : ''}.`
+            : upcoming
+              ? `${upcoming} missed ${upcoming === 1 ? 'question is' : 'questions are'} scheduled for later.`
+              : 'Quiz questions you miss come back after 1, 3 and 7 days.'}
+        </p>
+      </div>
+      <Link to="/app/revision" className={due ? btn.primary : btn.outline}>
+        {due ? 'Start revision' : 'Open revision'}
+      </Link>
+    </section>
   )
 }
