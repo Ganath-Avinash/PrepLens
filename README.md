@@ -25,14 +25,14 @@ Built for the **iQOO hackathon (December 2026)**.
 
 ## Features
 
-| Feature | What you get |
-| --- | --- | --- |
-| **Python visualizer** | Paste any program, step forward and back, scrub a timeline. See frames, local variables, heap objects and output at every step. |
-| **SQL visualizer** | Run a query on a sample school database and see the table after each clause, in the order SQL really executes it. Dropped rows stay visible, struck through. |
-| **Guided lessons** | Six short lessons (binary search, linked lists, recursion, WHERE, joins, GROUP BY): explain, try it in the visualizer, check. |
-| **AI tutor** | Explains the current step in plain words and hints at errors, based on the actual trace. |
-| **Accounts and progress** | Sign up, sign in or continue as guest. Lesson progress is saved per user. |
-| **Light and dark themes** | Accessible contrast, visible keyboard focus, reduced-motion support, responsive down to phones. |
+| Feature | Description |
+|:---|:---|
+| **Python Visualizer** | Paste any Python program and execute it step by step. Move forward, backward, or scrub through the execution timeline. Inspect stack frames, local variables, heap objects, and program output at every step. |
+| **SQL Visualizer** | Execute queries on a sample school database and visualize how SQL processes each clause. See intermediate tables, with filtered-out rows remaining visible and struck through. |
+| **Guided Lessons** | Learn through six interactive lessons covering Binary Search, Linked Lists, Recursion, WHERE, JOINs, and GROUP BY. Each lesson follows an Explain → Try → Check workflow. |
+| **AI Tutor** | Get plain-language explanations of the current execution step, along with hints for identifying and understanding errors. Responses are grounded in the actual execution trace. |
+| **Accounts & Progress** | Sign up, sign in, or continue as a guest. Track lesson completion and save learning progress per user. |
+| **Light & Dark Themes** | Switch between accessible light and dark themes. Includes visible keyboard focus indicators, reduced-motion support, and responsive layouts for mobile devices.
 
 ### Status
 
