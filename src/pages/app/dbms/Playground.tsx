@@ -7,6 +7,7 @@ import { CodeEditor } from '../../../components/CodeEditor'
 import type { CodeEditorHandle } from '../../../components/CodeEditor'
 import { ShareButton } from '../../../components/ShareButton'
 import { decodeCode } from '../../../lib/share'
+import { AskAI } from '../../../components/AskAI'
 import { ReadAloud } from '../../../components/ReadAloud'
 import { StageTable } from '../../../components/StageTable'
 import { PlayerBar } from '../../../engine/player/PlayerBar'
@@ -183,6 +184,7 @@ export default function DbmsPlayground() {
               </div>
               <PlayerBar player={player} unit="Stage" />
               <ReadAloud text={`${stage.name}. ${stage.explanation}`} />
+              <AskAI kind="sql" code={run?.query ?? query} context={`${stage.name} ${stage.clause}. ${stage.explanation}`} stepKey={player.index} />
             </section>
           )}
         </div>
