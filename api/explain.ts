@@ -4,7 +4,7 @@ export const config = { maxDuration: 30 }
   -> { text: string }
 
   Runs on Vercel as a serverless function. Keys live in environment variables and never reach
-  the browser. GEMINI_API_KEY (free tier from Google AI Studio) is used first; ANTHROPIC_API_KEY
+  the browser. LLM_API_KEY (+ LLM_BASE_URL, LLM_MODEL) for any OpenAI-compatible provider such as Groq or xAI is used first, then GEMINI_API_KEY; ANTHROPIC_API_KEY
   is the alternative. With neither set it answers 501 so the page falls back to its built-in
   explanations.
 */
@@ -59,9 +59,10 @@ async function fail(res: Res, provider: string, r: Response) {
 
 export default async function handler(req: Req, res: Res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' })
+  const llmKey = process.env.LLM_API_KEY // any OpenAI-compatible provider: Groq, xAI (Grok), OpenRouter...
   const gemini = process.env.GEMINI_API_KEY
   const anthropic = process.env.ANTHROPIC_API_KEY
-  if (!gemini && !anthropic) return res.status(501).json({ error: 'AI explanations are not set up on this deployment.' })
+  if (!llmKey && !gemini && !anthropic) return res.status(501).json({ error: 'AI explanations are not set up on this deployment.' })
 
   const ip = String(req.headers['x-forwarded-for'] ?? 'unknown').split(',')[0].trim()
   if (limited(ip)) return res.status(429).json({ error: 'Too many requests. Wait a minute and try again.' })
@@ -76,7 +77,19 @@ export default async function handler(req: Req, res: Res) {
   const user = `${kind} program:\n${code}\n\nCurrent step:\n${context}${question ? `\n\nStudent question: ${question}` : ''}`
   try {
     let text = ''
-    if (gemini) {
+    if (llmKey) {
+      const base = (process.env.LLM_BASE_URL ?? 'https://api.groq.com/openai/v1').replace(/\/$/, '')
+      const model = process.env.LLM_MODEL ?? 'llama-3.3-70b-versatile'
+      const r = await fetch(`${base}/chat/completions`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${llmKey}` },
+        signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({ model, max_tokens: 300, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] }),
+      })
+      if (!r.ok) return fail(res, 'llm', r)
+      const data = (await r.json()) as { choices?: { message?: { content?: string } }[] }
+      text = (data.choices?.[0]?.message?.content ?? '').trim()
+    } else if (gemini) {
       let last: Response | null = null
       for (const model of await geminiModels(gemini)) {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
