@@ -8,6 +8,8 @@ import { CodeEditor } from '../../../components/CodeEditor'
 import type { CodeEditorHandle } from '../../../components/CodeEditor'
 import { CodeLines } from '../../../components/CodeLines'
 import { ArrayView } from '../../../components/ArrayView'
+import { ShareButton } from '../../../components/ShareButton'
+import { decodeCode } from '../../../lib/share'
 import { ReadAloud } from '../../../components/ReadAloud'
 import { StructureView } from '../../../components/StructureView'
 import { FramesPanel, ObjectsPanel, OutputPanel } from '../../../components/TracePanels'
@@ -23,7 +25,9 @@ import type { Trace } from '../../../types/trace'
 export default function DsaPlayground() {
   const [params] = useSearchParams()
   const fromLesson = lessonBySlug(params.get('lesson') ?? undefined)
-  const [code, setCode] = useState(fromLesson?.starter ?? pyExamples[0].code)
+  const [code, setCode] = useState(decodeCode(params.get('code')) ?? fromLesson?.starter ?? pyExamples[0].code)
+  const [predict, setPredict] = useState(false)
+  const [guess, setGuess] = useState('')
   const [trace, setTrace] = useState<Trace | null>(null)
   const [running, setRunning] = useState(false)
   const [problem, setProblem] = useState('')
@@ -60,6 +64,13 @@ export default function DsaPlayground() {
   }
 
   const stepping = !!trace && steps.length > 0
+  const onLine = (n: number) => {
+    if (!predict) return jumpToLine(n)
+    const next = steps[player.index + 1]
+    if (!next) return
+    setGuess(n === next.line ? `Correct. Line ${n} runs next.` : `Not quite. Line ${next.line} runs next, not ${n}.`)
+    player.next()
+  }
   const jumpToLine = (n: number) => {
     const from = steps.findIndex((s, i) => i > player.index && s.line === n && s.event === 'line')
     const any = from >= 0 ? from : steps.findIndex((s) => s.line === n && s.event === 'line')
@@ -92,6 +103,7 @@ export default function DsaPlayground() {
                 <option key={ex.id} value={ex.id}>{ex.label}</option>
               ))}
             </select>
+            <ShareButton path="/app/dsa/playground" code={code} />
             <button type="button" className={btn.primary} onClick={visualize} disabled={running}>
               {running ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
               {running ? 'Running' : 'Visualize'}
@@ -130,7 +142,7 @@ export default function DsaPlayground() {
               )}
             </div>
             {stepping ? (
-              <CodeLines code={trace.code} activeLine={step?.line} onLineClick={jumpToLine} className="min-h-[18rem]" />
+              <CodeLines code={trace.code} activeLine={step?.line} onLineClick={onLine} className="min-h-[18rem]" />
             ) : (
               <>
                 <CodeEditor ref={editor} value={code} onChange={setCode} language="python" onRun={visualize} label="Python code" />
@@ -139,7 +151,24 @@ export default function DsaPlayground() {
             )}
           </div>
           {stepping && <PlayerBar player={player} />}
-          {stepping && <ReadAloud text={say} />}
+          {stepping && (
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                aria-pressed={predict}
+                onClick={() => { setPredict(!predict); setGuess('') }}
+                className="rounded-lg border border-line px-3 py-1.5 text-sm text-ink-2 hover:text-ink aria-pressed:border-ink aria-pressed:text-ink"
+              >
+                {predict ? 'Predict mode on' : 'Predict mode'}
+              </button>
+              <ReadAloud text={say} />
+            </div>
+          )}
+          {stepping && predict && (
+            <p role="status" className="rounded-lg border border-line bg-paper-2 px-3 py-2 text-sm">
+              {guess || 'Click the line you think runs next. The answer shows here and the program moves on.'}
+            </p>
+          )}
           {stepping && step && (
             <p className="border-l-2 border-mark pl-3 text-[15px] leading-snug text-ink" aria-live="polite">
               {say}

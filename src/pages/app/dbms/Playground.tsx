@@ -5,6 +5,8 @@ import { PageHeader } from '../AppShell'
 import { btn } from '../../../components/ui'
 import { CodeEditor } from '../../../components/CodeEditor'
 import type { CodeEditorHandle } from '../../../components/CodeEditor'
+import { ShareButton } from '../../../components/ShareButton'
+import { decodeCode } from '../../../lib/share'
 import { ReadAloud } from '../../../components/ReadAloud'
 import { StageTable } from '../../../components/StageTable'
 import { PlayerBar } from '../../../engine/player/PlayerBar'
@@ -21,7 +23,7 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim()
 export default function DbmsPlayground() {
   const [params] = useSearchParams()
   const fromLesson = lessonBySlug(params.get('lesson') ?? undefined)
-  const [query, setQuery] = useState(fromLesson?.starter ?? sqlExamples[0].sql)
+  const [query, setQuery] = useState(decodeCode(params.get('code')) ?? fromLesson?.starter ?? sqlExamples[0].sql)
   const [run, setRun] = useState<SqlRun | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -83,6 +85,7 @@ export default function DbmsPlayground() {
                 <option key={ex.id} value={ex.id}>{ex.label}</option>
               ))}
             </select>
+            <ShareButton path="/app/dbms/playground" code={query} />
             <button type="button" className={btn.primary} onClick={() => execute(query)} disabled={loading}>
               {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
               Run query
