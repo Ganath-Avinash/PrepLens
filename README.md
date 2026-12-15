@@ -78,8 +78,8 @@ flowchart LR
 Requires Node 20 or newer.
 
 ```bash
-git clone https://github.com/Ganath-Avinash/YourPrepBuddy.git
-cd YourPrepBuddy
+git clone https://github.com/Ganath-Avinash/PrepLens.git
+cd PrepLens
 npm install
 npm run dev        # http://localhost:5173
 ```
