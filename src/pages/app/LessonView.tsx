@@ -1,0 +1,97 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react'
+import { PreviewNote } from './AppShell'
+import { btn } from '../../components/ui'
+import { CodeLines } from '../../components/CodeLines'
+import { lessonBySlug, lessons } from '../../data/lessons'
+import { useAuth } from '../../lib/auth'
+import { getCompleted, setCompleted } from '../../lib/progress'
+import NotFound from '../NotFound'
+
+export default function LessonView() {
+  const { slug } = useParams()
+  const { user } = useAuth()
+  const lesson = lessonBySlug(slug)
+  // Bumped after a toggle so progress is re-read from storage (works across lesson changes too).
+  const [, refresh] = useState(0)
+
+  if (!lesson || !user) return <NotFound inApp />
+  const done = getCompleted(user.id).includes(lesson.slug)
+
+  const idx = lessons.indexOf(lesson)
+  const prev = lessons[idx - 1]
+  const next = lessons[idx + 1]
+  const tool = lesson.track === 'python' ? '/app/python' : '/app/sql'
+
+  const toggleDone = () => {
+    setCompleted(user.id, lesson.slug, !done)
+    refresh((n) => n + 1)
+  }
+
+  return (
+    <article className="mx-auto max-w-3xl px-5 py-7 sm:px-8">
+      <nav aria-label="Breadcrumb" className="text-sm text-ink-3">
+        <Link to="/app/lessons" className="hover:text-ink">Lessons</Link>
+        <span className="mx-2" aria-hidden="true">/</span>
+        <span aria-current="page">{lesson.title}</span>
+      </nav>
+
+      <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">{lesson.title}</h1>
+      <p className="mt-3 text-lg leading-relaxed text-ink-2">{lesson.summary}</p>
+      <p className="mt-2 text-sm text-ink-3">
+        {lesson.track === 'python' ? 'Python' : 'SQL'}, about {lesson.minutes} minutes
+      </p>
+
+      <div className="mt-6">
+        <PreviewNote>Preview: the lesson text and check question are still being written.</PreviewNote>
+      </div>
+
+      <section className="mt-8">
+        <h2 className="text-xl font-semibold">By the end you can</h2>
+        <ul className="mt-3 flex flex-col gap-2">
+          {lesson.outcomes.map((o) => (
+            <li key={o} className="flex items-start gap-2.5 text-ink-2">
+              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-keep" aria-hidden="true" />
+              {o}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold">Try it</h2>
+        <p className="mt-2 text-ink-2">Open this program in the visualizer and step through it before you read the explanation.</p>
+        <div className="mt-4 overflow-hidden rounded-xl border border-line">
+          <CodeLines code={lesson.starter} lang={lesson.track} />
+        </div>
+        <Link to={`${tool}?lesson=${lesson.slug}`} className={`${btn.primary} mt-4`}>
+          Open in the {lesson.track === 'python' ? 'Python' : 'SQL'} visualizer
+        </Link>
+      </section>
+
+      <section className="mt-10 rounded-2xl border border-line bg-surface p-5">
+        <h2 className="text-xl font-semibold">Check your understanding</h2>
+        <p className="mt-2 text-ink-2">A short question goes here, answered by predicting what the program does next.</p>
+        <button type="button" onClick={toggleDone} className={`${done ? btn.outline : btn.ink} mt-4`} aria-pressed={done}>
+          {done ? 'Marked as done. Undo' : 'Mark lesson as done'}
+        </button>
+      </section>
+
+      <nav aria-label="Lesson navigation" className="mt-10 flex justify-between gap-4 border-t border-line pt-6">
+        {prev ? (
+          <Link to={`/app/lessons/${prev.slug}`} className={btn.ghost}>
+            <ChevronLeft className="size-4" aria-hidden="true" />
+            {prev.title}
+          </Link>
+        ) : <span />}
+        {next && (
+          <Link to={`/app/lessons/${next.slug}`} className={btn.ghost}>
+            {next.title}
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </Link>
+        )}
+      </nav>
+    </article>
+  )
+}

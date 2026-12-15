@@ -1,0 +1,139 @@
+<div align="center">
+
+# YourPrepBuddy
+
+**Watch your code run, one line at a time.**
+
+A browser-based study tool that lets students step through Python and SQL and see every variable, function call and row change, instead of running code in their heads.
+
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white)
+
+[Live demo](#live-demo) · [Features](#features) · [Quick start](#quick-start) · [Architecture](#architecture) · [Roadmap](#roadmap)
+
+</div>
+
+---
+
+## Why
+
+Most mistakes in exams and coding interviews come from guessing what a loop, a recursive call or a query does. Existing tools show either Python *or* SQL, and rarely explain *why* a step happened. YourPrepBuddy puts both in one place, with guided lessons and an AI tutor that is grounded in the real execution trace.
+
+Built for the **iQOO hackathon (December 2026)**.
+
+## Features
+
+| | Feature | What you get |
+| --- | --- | --- |
+| 🐍 | **Python visualizer** | Paste any program, step forward and back, scrub a timeline. See frames, local variables, heap objects and output at every step. |
+| 🗄️ | **SQL visualizer** | Run a query on a sample school database and see the table after each clause, in the order SQL really executes it. Dropped rows stay visible, struck through. |
+| 📚 | **Guided lessons** | Six short lessons (binary search, linked lists, recursion, WHERE, joins, GROUP BY): explain, try it in the visualizer, check. |
+| 🤖 | **AI tutor** | Explains the current step in plain words and hints at errors, based on the actual trace. |
+| 👤 | **Accounts and progress** | Sign up, sign in or continue as guest. Lesson progress is saved per user. |
+| 🌗 | **Light and dark themes** | Accessible contrast, visible keyboard focus, reduced-motion support, responsive down to phones. |
+
+### Status
+
+| Area | State |
+| --- | --- |
+| Landing page (live trace demo, SQL stage demo) | Done |
+| Sign in / sign up, guest mode (mock auth) | Done |
+| App shell, dashboard, lessons, profile | Done |
+| Python engine (Pyodide + `sys.settrace` in a Web Worker) | In progress |
+| SQL engine (sql.js, staged sub-queries) | In progress |
+| Monaco editor | Planned |
+| AI tutor | Planned |
+
+## Live demo
+
+Deployed on Vercel: _add the URL here once the first deploy is live._
+
+## Quick start
+
+Requires **Node 20+**.
+
+```bash
+git clone https://github.com/Ganath-Avinash/YourPrepBuddy.git
+cd YourPrepBuddy
+npm install
+npm run dev        # http://localhost:5173
+```
+
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Lint with oxlint |
+
+## Architecture
+
+A static single-page app. Nothing runs on a server except (planned) one serverless function for the AI tutor.
+
+```
+Browser
+ ├─ React UI (pages, components)
+ ├─ Python engine   Pyodide in a Web Worker, sys.settrace  ──▶ Trace
+ ├─ SQL engine      sql.js (SQLite WASM), staged queries   ──▶ SqlRun
+ └─ AI tutor        one serverless function, canned-hint fallback
+```
+
+The UI and the engines meet at [`src/types/trace.ts`](src/types/trace.ts):
+
+- **`Trace`**: `steps[]`, each with the current line, call stack frames, heap objects and stdout. Capped at 1000 steps and 3 seconds.
+- **`SqlRun`**: `stages[]`, each with the clause, the intermediate table, dropped row indexes and a one-line explanation.
+
+### Project layout
+
+```
+src/
+  App.tsx                  routes
+  index.css                design tokens (light + dark)
+  lib/                     auth (mock), theme, lesson progress
+  types/trace.ts           engine contracts
+  data/                    lesson catalogue, demo traces
+  components/              TraceDemo, SqlStagesDemo, CodeLines, Brand, ui
+  pages/
+    Landing.tsx
+    auth/                  SignIn, SignUp, form fields
+    app/                   AppShell, Dashboard, Python/SQL visualizers, Lessons, Profile
+```
+
+### Routes
+
+| Path | Page | Sign-in |
+| --- | --- | --- |
+| `/` | Landing | No |
+| `/signin`, `/signup` | Auth | No |
+| `/app` | Dashboard | Yes (guest ok) |
+| `/app/python`, `/app/sql` | Visualizers (`?lesson=<slug>` preloads code) | Yes |
+| `/app/lessons`, `/app/lessons/:slug` | Lessons | Yes |
+| `/app/profile` | Profile | Yes |
+
+## Design
+
+Cool graph-paper background, navy ink, blue for actions, and **highlighter yellow reserved for the line that is running now**. Schibsted Grotesk for the interface, JetBrains Mono for code only (ligatures off, so `<=` reads the way students type it). Tokens live in [`src/index.css`](src/index.css); dark mode swaps the variables.
+
+## Authentication (demo)
+
+Accounts are stored in `localStorage` with SHA-256 hashed passwords. This is **not real security**. To move to a backend, replace the `api` object in [`src/lib/auth.tsx`](src/lib/auth.tsx); the rest of the app only uses `useAuth()`.
+
+## Deploy
+
+The repo includes `vercel.json` (SPA rewrite). On Vercel: import the repo, framework preset **Vite**, build command `npm run build`, output directory `dist`. No environment variables are needed yet.
+
+## Roadmap
+
+- [x] Landing page, auth, app shell, lessons UI
+- [ ] Python tracer and object-graph renderer
+- [ ] SQL stage engine with row animations
+- [ ] Monaco editor
+- [ ] AI explain and hint function
+- [ ] Shareable links (code in the URL), example gallery
+- [ ] Real accounts, teacher dashboard
+
+## Team
+
+Built by a two-person team for the iQOO hackathon.

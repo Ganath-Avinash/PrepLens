@@ -1,0 +1,70 @@
+/*
+  Shared contracts between the UI and the two engines.
+  Agree on these before building the engines, then change them together.
+*/
+
+/* ---------- Python visualizer (Pyodide + sys.settrace in a Web Worker) ---------- */
+
+/** A value as the renderer sees it. Heap objects are referenced by id. */
+export type PyValue =
+  | { kind: 'prim'; type: 'int' | 'float' | 'str' | 'bool' | 'None'; repr: string }
+  | { kind: 'ref'; id: number }
+
+export type HeapObject =
+  | { id: number; type: 'list' | 'tuple' | 'set'; items: PyValue[] }
+  | { id: number; type: 'dict'; entries: [PyValue, PyValue][] }
+  | { id: number; type: 'instance'; className: string; attrs: Record<string, PyValue> }
+  | { id: number; type: 'function'; name: string }
+
+export interface Frame {
+  /** Function name, or "<module>" for the top level. */
+  name: string
+  line: number
+  locals: Record<string, PyValue>
+}
+
+export interface TraceStep {
+  /** 1-based line number that is about to run (or just returned). */
+  line: number
+  event: 'line' | 'call' | 'return' | 'exception'
+  /** Outermost first; the last frame is the one running now. */
+  stack: Frame[]
+  heap: Record<number, HeapObject>
+  /** Everything printed so far, so stepping back restores output too. */
+  stdout: string
+  returnValue?: PyValue
+  error?: { type: string; message: string }
+}
+
+export interface Trace {
+  code: string
+  steps: TraceStep[]
+  /** True when the run hit the step or time cap and was cut short. */
+  truncated: boolean
+}
+
+/* ---------- SQL visualizer (sql.js, staged sub-queries) ---------- */
+
+export type SqlStageName = 'FROM' | 'JOIN' | 'WHERE' | 'GROUP BY' | 'HAVING' | 'SELECT' | 'ORDER BY' | 'LIMIT'
+
+export interface SqlTable {
+  columns: string[]
+  rows: (string | number | null)[][]
+}
+
+export interface SqlStage {
+  name: SqlStageName
+  /** The fragment of the user's query this stage corresponds to. */
+  clause: string
+  result: SqlTable
+  /** Row indexes (into the previous stage's rows) that this stage removed. */
+  dropped?: number[]
+  /** One plain sentence: what this stage did to the rows. */
+  explanation: string
+}
+
+export interface SqlRun {
+  query: string
+  stages: SqlStage[]
+  error?: string
+}

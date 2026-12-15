@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+/* Dark mode is driven by a .dark class on <html> (see index.html + lib/theme.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Design tokens
+  - paper:   cool graph-paper background, not cream
+  - ink:     deep navy text, never pure black
+  - trace:   the blue of "this is the app talking" (links, primary actions)
+  - mark:    highlighter yellow, used ONLY for "the line running now"
+  - keep / drop: SQL rows that survive or get filtered out
+*/
+:root {
+  --paper: #eef1f6;
+  --paper-2: #e3e8f0;
+  --surface: #ffffff;
+  --ink: #152238;
+  --ink-2: #44526b;
+  --ink-3: #6b7890;
+  --line: #cfd7e3;
+  --trace: #3355e0;
+  --trace-ink: #ffffff;
+  --mark: #ffd43b;
+  --mark-ink: #152238;
+  --keep: #1a8a5f;
+  --drop: #d4452f;
+  --code-bg: #152238;
+  --code-ink: #dbe3f0;
+  --code-dim: #7d8aa3;
+}
+
+.dark {
+  --paper: #0f1829;
+  --paper-2: #142036;
+  --surface: #17233a;
+  --ink: #e4eaf4;
+  --ink-2: #b3bfd3;
+  --ink-3: #8592a9;
+  --line: #2a3954;
+  --trace: #7d97ff;
+  --trace-ink: #0f1829;
+  --mark: #ffd43b;
+  --mark-ink: #152238;
+  --keep: #45c48e;
+  --drop: #ff7a63;
+  --code-bg: #0a1220;
+  --code-ink: #dbe3f0;
+  --code-dim: #6f7c95;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-trace: var(--trace);
+  --color-trace-ink: var(--trace-ink);
+  --color-mark: var(--mark);
+  --color-mark-ink: var(--mark-ink);
+  --color-keep: var(--keep);
+  --color-drop: var(--drop);
+  --color-code-bg: var(--code-bg);
+  --color-code-ink: var(--code-ink);
+  --color-code-dim: var(--code-dim);
+
+  --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+code, pre, textarea, .font-mono {
+  font-variant-ligatures: none; /* show <= as two characters, like students type it */
+}
+
+body {
+  min-height: 100dvh;
+}
+
+/* Faint graph-paper grid, used behind the hero and the app canvas. */
+.grid-paper {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--line) 55%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--trace);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--mark);
+  color: var(--mark-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

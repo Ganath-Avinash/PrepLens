@@ -1,0 +1,73 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { PageHeader } from './AppShell'
+import { btn, field } from '../../components/ui'
+import { isGuest, useAuth } from '../../lib/auth'
+import type { Track } from '../../lib/auth'
+import { TextField } from '../auth/fields'
+
+export default function Profile() {
+  const { user, updateProfile } = useAuth()
+  const [name, setName] = useState(user?.name ?? '')
+  const [track, setTrack] = useState<Track>(user?.track ?? 'both')
+  const [error, setError] = useState('')
+  const [saved, setSaved] = useState(false)
+
+  if (!user) return null
+
+  if (isGuest(user)) {
+    return (
+      <>
+        <PageHeader title="Profile" />
+        <div className="max-w-xl px-5 py-8 sm:px-8">
+          <p className="text-lg text-ink-2">You are using a guest session, so nothing is saved between visits.</p>
+          <Link to="/signup" className={`${btn.primary} mt-5`}>Create a free account</Link>
+        </div>
+      </>
+    )
+  }
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (name.trim().length < 2) {
+      setError('Enter your name (at least 2 characters).')
+      setSaved(false)
+      return
+    }
+    setError('')
+    updateProfile({ name: name.trim(), track })
+    setSaved(true)
+  }
+
+  return (
+    <>
+      <PageHeader title="Profile" description="Your details and learning preferences." />
+      <form onSubmit={onSubmit} noValidate className="flex max-w-xl flex-col gap-5 px-5 py-8 sm:px-8">
+        <TextField label="Name" value={name} onChange={(e) => { setName(e.target.value); setSaved(false) }} error={error} autoComplete="name" />
+        <TextField label="Email" value={user.email} readOnly disabled hint="Email cannot be changed in this demo." />
+        <div>
+          <label htmlFor="profile-track" className="mb-1.5 block text-sm font-medium">Focus</label>
+          <select
+            id="profile-track"
+            value={track}
+            onChange={(e) => { setTrack(e.target.value as Track); setSaved(false) }}
+            className={field}
+          >
+            <option value="python">Python and DSA</option>
+            <option value="sql">SQL</option>
+            <option value="both">Both</option>
+          </select>
+          <p className="mt-1.5 text-sm text-ink-3">Used to suggest your next lesson on the dashboard.</p>
+        </div>
+        <div className="flex items-center gap-4">
+          <button type="submit" className={btn.primary}>Save changes</button>
+          {saved && <p role="status" className="text-sm text-keep">Changes saved.</p>}
+        </div>
+        <p className="border-t border-line pt-5 text-sm text-ink-3">
+          Member since {new Date(user.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}
+        </p>
+      </form>
+    </>
+  )
+}
