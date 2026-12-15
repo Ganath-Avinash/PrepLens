@@ -9,6 +9,7 @@ import type { CodeEditorHandle } from '../../../components/CodeEditor'
 import { CodeLines } from '../../../components/CodeLines'
 import { ArrayView } from '../../../components/ArrayView'
 import { ShareButton } from '../../../components/ShareButton'
+import { SaveRunButton } from '../../../components/SaveRunButton'
 import { decodeCode } from '../../../lib/share'
 import { AskAI } from '../../../components/AskAI'
 import { ReadAloud } from '../../../components/ReadAloud'
@@ -106,6 +107,7 @@ export default function DsaPlayground() {
                 <option key={ex.id} value={ex.id}>{ex.label}</option>
               ))}
             </select>
+            <SaveRunButton track="python" code={code} />
             <ShareButton path="/app/dsa/playground" code={code} />
             <button type="button" className={btn.primary} onClick={visualize} disabled={running}>
               {running ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}

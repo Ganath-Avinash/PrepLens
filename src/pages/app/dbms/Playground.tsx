@@ -6,6 +6,7 @@ import { btn } from '../../../components/ui'
 import { CodeEditor } from '../../../components/CodeEditor'
 import type { CodeEditorHandle } from '../../../components/CodeEditor'
 import { ShareButton } from '../../../components/ShareButton'
+import { SaveRunButton } from '../../../components/SaveRunButton'
 import { decodeCode } from '../../../lib/share'
 import { AskAI } from '../../../components/AskAI'
 import { ReadAloud } from '../../../components/ReadAloud'
@@ -104,6 +105,7 @@ export default function DbmsPlayground() {
                 </optgroup>
               ))}
             </select>
+            <SaveRunButton track="sql" code={query} />
             <ShareButton path={`/app/dbms/playground?db=${dataset}`} code={query} />
             <button type="button" className={btn.primary} onClick={() => execute(query)} disabled={loading}>
               {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}

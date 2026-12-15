@@ -23,6 +23,7 @@ const LessonView = lazy(() => import('./pages/app/LessonView'))
 const Profile = lazy(() => import('./pages/app/Profile'))
 const Gallery = lazy(() => import('./pages/app/practice/Gallery'))
 const Revision = lazy(() => import('./pages/app/practice/Revision'))
+const Saved = lazy(() => import('./pages/app/practice/Saved'))
 
 const TITLES: Record<string, string> = {
   '/': 'YourPrepBuddy: watch your code run',
@@ -39,6 +40,7 @@ const TITLES: Record<string, string> = {
   '/app/profile': 'Profile',
   '/app/gallery': 'Example gallery',
   '/app/revision': 'Revision',
+  '/app/saved': 'Saved',
 }
 
 function titleFor(pathname: string) {
@@ -102,6 +104,7 @@ export default function App() {
               <Route path="profile" element={<Profile />} />
               <Route path="gallery" element={<Gallery />} />
               <Route path="revision" element={<Revision />} />
+              <Route path="saved" element={<Saved />} />
               <Route path="*" element={<NotFound inApp />} />
             </Route>
             <Route path="*" element={<NotFound />} />
