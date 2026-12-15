@@ -315,11 +315,9 @@ The audience is engineering and computer-science students in India preparing for
 
 The Pro plan costs $3 a year. Payment fees take roughly 3 to 5 percent, and AI costs are small because the helper runs on a free or low-cost model tier.
 
-| Scenario | Registered users in year one | Free to Pro conversion | Paying users | Gross revenue | Rough take-home |
-| --- | --- | --- | --- | --- | --- |
-| Cautious | 2,000 | 2% | 40 | $120 | about $100 |
-| Realistic | 10,000 | 3% | 300 | $900 | about $800 |
-| Strong | 50,000 | 4% | 2,000 | $6,000 | about $5,400 |
+- **Cautious:** 2,000 users, 2% pay, 40 buyers, about $120 gross (about $100 take-home).
+- **Realistic:** 10,000 users, 3% pay, 300 buyers, about $900 gross (about $800 take-home).
+- **Strong:** 50,000 users, 4% pay, 2,000 buyers, about $6,000 gross (about $5,400 take-home).
 
 The cautious case assumes the app is shared within one or two colleges. The realistic case assumes steady word of mouth, college groups and a few social posts. The strong case assumes a placement season in which the tool is picked up widely, which is possible but not something to plan on.
 
