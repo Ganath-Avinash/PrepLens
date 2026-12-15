@@ -45,20 +45,30 @@ export interface Trace {
 
 /* ---------- SQL visualizer (sql.js, staged sub-queries) ---------- */
 
-export type SqlStageName = 'FROM' | 'JOIN' | 'WHERE' | 'GROUP BY' | 'HAVING' | 'SELECT' | 'ORDER BY' | 'LIMIT'
+export type SqlStageName =
+  | 'FROM' | 'JOIN' | 'WHERE' | 'GROUP BY' | 'HAVING' | 'SELECT' | 'ORDER BY' | 'LIMIT'
+  /** Data-change statements (CRUD): the table before, then the change. */
+  | 'BEFORE' | 'INSERT' | 'UPDATE' | 'DELETE'
+
+export type SqlCell = string | number | null
 
 export interface SqlTable {
   columns: string[]
-  rows: (string | number | null)[][]
+  rows: SqlCell[][]
 }
 
 export interface SqlStage {
   name: SqlStageName
   /** The fragment of the user's query this stage corresponds to. */
   clause: string
+  /** The table as it stands after this stage (dropped rows are not in it). */
   result: SqlTable
-  /** Row indexes (into the previous stage's rows) that this stage removed. */
+  /** Rows that went into this stage. Present when rows can be dropped (WHERE, HAVING, DELETE). */
+  input?: SqlTable
+  /** Indexes into `input.rows` that this stage removed. */
   dropped?: number[]
+  /** Indexes into `result.rows` that are new or changed (INSERT, UPDATE). */
+  added?: number[]
   /** One plain sentence: what this stage did to the rows. */
   explanation: string
 }

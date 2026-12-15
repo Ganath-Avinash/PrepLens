@@ -33,7 +33,7 @@ export default function Landing() {
                 <Link to={user ? '/app' : '/signup'} className={`${btn.primary} ${btn.lg}`}>
                   {user ? 'Open your dashboard' : 'Start learning free'}
                 </Link>
-                <Link to="/app/python" className={`${btn.outline} ${btn.lg}`}>
+                <Link to="/app/dbms/playground" className={`${btn.outline} ${btn.lg}`}>
                   Try the visualizer
                 </Link>
               </div>
@@ -119,7 +119,7 @@ export default function Landing() {
           <div className="mx-auto max-w-6xl px-5 py-20">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
-                <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Six lessons to start with</h2>
+                <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Lessons to start with</h2>
                 <p className="mt-4 text-lg leading-relaxed text-ink-2">
                   Each one is a short explanation, a program to step through, and a question to check you got it.
                 </p>
@@ -215,8 +215,8 @@ function SiteFooter() {
         <Logo />
         <p>Built for the iQOO hackathon, 2026.</p>
         <nav aria-label="Footer" className="flex gap-5">
-          <Link to="/app/python" className="hover:text-ink">Python visualizer</Link>
-          <Link to="/app/sql" className="hover:text-ink">SQL visualizer</Link>
+          <Link to="/app/dbms/playground" className="hover:text-ink">Python visualizer</Link>
+          <Link to="/app/dbms/playground" className="hover:text-ink">SQL visualizer</Link>
           <Link to="/signin" className="hover:text-ink">Sign in</Link>
         </nav>
       </div>

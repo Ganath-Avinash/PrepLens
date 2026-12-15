@@ -1,16 +1,28 @@
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import type { LucideIcon } from 'lucide-react'
 import { BookOpen, Code2, Database, LayoutDashboard, LogOut, Menu, UserRound, X } from 'lucide-react'
 import { Logo, ThemeToggle } from '../../components/Brand'
 import { isGuest, useAuth } from '../../lib/auth'
 
-const NAV = [
-  { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/app/python', label: 'Python visualizer', icon: Code2 },
-  { to: '/app/sql', label: 'SQL visualizer', icon: Database },
-  { to: '/app/lessons', label: 'Lessons', icon: BookOpen },
-  { to: '/app/profile', label: 'Profile', icon: UserRound },
+const NAV_GROUPS: { label: string | null; items: { to: string; label: string; icon: LucideIcon; end?: boolean }[] }[] = [
+  { label: null, items: [{ to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
+  {
+    label: 'DBMS',
+    items: [
+      { to: '/app/dbms/learn', label: 'Learn', icon: BookOpen },
+      { to: '/app/dbms/playground', label: 'Playground', icon: Database },
+    ],
+  },
+  {
+    label: 'DSA',
+    items: [
+      { to: '/app/dsa/learn', label: 'Learn', icon: BookOpen },
+      { to: '/app/dsa/playground', label: 'Playground', icon: Code2 },
+    ],
+  },
+  { label: null, items: [{ to: '/app/profile', label: 'Profile', icon: UserRound }] },
 ]
 
 /** Sends signed-out visitors to /signin and brings them back afterwards. */
@@ -27,22 +39,27 @@ export default function AppShell() {
   const [open, setOpen] = useState(false)
 
   const nav = (
-    <nav aria-label="App" className="flex flex-col gap-0.5">
-      {NAV.map(({ to, label, icon: Icon, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          onClick={() => setOpen(false)}
-          className={({ isActive }) =>
-            `flex items-center gap-3 rounded-lg px-3 py-2 text-[15px] font-medium transition-colors ${
-              isActive ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-paper-2 hover:text-ink'
-            }`
-          }
-        >
-          <Icon className="size-[18px]" aria-hidden="true" />
-          {label}
-        </NavLink>
+    <nav aria-label="App" className="flex flex-col gap-4">
+      {NAV_GROUPS.map((g, gi) => (
+        <div key={gi} className="flex flex-col gap-0.5">
+          {g.label && <p className="px-3 pb-1 text-xs font-semibold text-ink-3">{g.label}</p>}
+          {g.items.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-lg px-3 py-2 text-[15px] font-medium transition-colors ${
+                  isActive ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-paper-2 hover:text-ink'
+                }`
+              }
+            >
+              <Icon className="size-[18px]" aria-hidden="true" />
+              {label}
+            </NavLink>
+          ))}
+        </div>
       ))}
     </nav>
   )
