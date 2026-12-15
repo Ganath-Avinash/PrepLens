@@ -61,7 +61,7 @@ export default function Gallery() {
       <div className="flex flex-col gap-5 px-5 py-6 sm:px-8">
         <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-3" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3.5 z-10 top-1/2 size-4 -translate-y-1/2 text-ink-3" aria-hidden="true" />
             <label htmlFor="gallery-q" className="sr-only">Search lessons and examples</label>
             <input
               id="gallery-q"
