@@ -5,7 +5,7 @@ import { Check, Loader2 } from 'lucide-react'
 import { AuthLayout } from './AuthLayout'
 import { FormAlert, PasswordField, TextField, passwordRules, validateEmail } from './fields'
 import { btn } from '../../components/ui'
-import { AuthError, useAuth } from '../../lib/auth'
+import { AuthError, safeRedirect, useAuth } from '../../lib/auth'
 import type { Track } from '../../lib/auth'
 
 const TRACKS: { value: Track; label: string; hint: string }[] = [
@@ -20,7 +20,7 @@ export default function SignUp() {
   const { signUp } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from ?? '/app'
+  const from = safeRedirect((location.state as { from?: unknown } | null)?.from)
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -50,8 +50,10 @@ export default function SignUp() {
       await signUp({ name, email, password, track })
       navigate(from, { replace: true })
     } catch (err) {
-      if (err instanceof AuthError && err.field === 'email') setErrors({ email: err.message })
-      else setErrors({ form: 'Could not create your account. Try again.' })
+      if (err instanceof AuthError && err.field === 'email') {
+        setErrors({ email: err.message })
+        document.getElementById('signup-email')?.focus()
+      } else setErrors({ form: err instanceof AuthError ? err.message : 'Could not create your account. Try again.' })
     } finally {
       setBusy(false)
     }
@@ -143,8 +145,9 @@ export default function SignUp() {
           {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
           {busy ? 'Creating account' : 'Create account'}
         </button>
-        <p className="text-center text-sm text-ink-3">
-          This demo stores your account only in this browser.
+        <p className="rounded-lg bg-paper-2 px-3.5 py-2.5 text-sm text-ink-2">
+          Your account and progress are saved in this browser only, with no server. Sign in again from this same
+          browser to pick up where you left off. Another device, a private window or clearing site data will not have them.
         </p>
       </form>
     </AuthLayout>

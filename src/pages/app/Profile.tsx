@@ -35,7 +35,7 @@ export default function Profile() {
       <>
         <PageHeader title="Profile" />
         <div className="max-w-xl px-5 py-8 sm:px-8">
-          <p className="text-lg text-ink-2">You are using a guest session, so nothing is saved between visits.</p>
+          <p className="text-lg text-ink-2">You are using a guest session. Your progress stays in this browser until you leave the guest session. Create an account to keep it.</p>
           <Link to="/signup" className={`${btn.primary} mt-5`}>Create a free account</Link>
         </div>
         <ProgressPanel userId={user.id} />

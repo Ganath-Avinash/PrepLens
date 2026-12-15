@@ -5,13 +5,13 @@ import { Loader2 } from 'lucide-react'
 import { AuthLayout } from './AuthLayout'
 import { FormAlert, PasswordField, TextField, validateEmail } from './fields'
 import { btn } from '../../components/ui'
-import { AuthError, useAuth } from '../../lib/auth'
+import { AuthError, safeRedirect, useAuth } from '../../lib/auth'
 
 export default function SignIn() {
   const { signIn, continueAsGuest } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from ?? '/app'
+  const from = safeRedirect((location.state as { from?: unknown } | null)?.from)
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -86,13 +86,17 @@ export default function SignIn() {
         type="button"
         className={`${btn.outline} w-full`}
         onClick={() => {
-          continueAsGuest()
-          navigate(from, { replace: true })
+          try {
+            continueAsGuest()
+            navigate(from, { replace: true })
+          } catch (err) {
+            setErrors({ form: err instanceof AuthError ? err.message : 'Could not start a guest session. Try again.' })
+          }
         }}
       >
         Continue as guest
       </button>
-      <p className="mt-3 text-center text-sm text-ink-3">Guests can use everything. Progress is not saved.</p>
+      <p className="mt-3 text-center text-sm text-ink-3">Guests can use everything. Guest progress is cleared when you leave, unless you create an account.</p>
     </AuthLayout>
   )
 }
