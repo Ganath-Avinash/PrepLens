@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
-import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { BookOpen, Code2, Database, LayoutDashboard, LogOut, Menu, UserRound, X } from 'lucide-react'
 import { Logo, ThemeToggle } from '../../components/Brand'
@@ -27,16 +27,24 @@ const NAV_GROUPS: { label: string | null; items: { to: string; label: string; ic
 ]
 
 /** Sends signed-out visitors to /signin and brings them back afterwards. */
+// Set by the sign-out button, so the guard sends people to the landing page instead of the sign-in form.
+const signOutState = { toLanding: false }
+
 export function RequireAuth({ children }: { children: ReactElement }) {
   const { user } = useAuth()
   const location = useLocation()
-  if (!user) return <Navigate to="/signin" replace state={{ from: location.pathname + location.search }} />
+  if (!user) {
+    if (signOutState.toLanding) {
+      setTimeout(() => (signOutState.toLanding = false))
+      return <Navigate to="/" replace />
+    }
+    return <Navigate to="/signin" replace state={{ from: location.pathname + location.search }} />
+  }
   return children
 }
 
 export default function AppShell() {
   const { user, signOut } = useAuth()
-  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -105,8 +113,8 @@ export default function AppShell() {
       <button
         type="button"
         onClick={() => {
+          signOutState.toLanding = true
           signOut()
-          navigate('/')
         }}
         className="mt-3 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[15px] text-ink-2 hover:bg-paper-2 hover:text-ink"
       >
