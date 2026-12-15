@@ -2,9 +2,10 @@
   POST /api/explain  { kind: 'python' | 'sql', code: string, context: string, question?: string }
   -> { text: string }
 
-  Runs on Vercel as a serverless function. The Anthropic key lives in the ANTHROPIC_API_KEY
-  environment variable and never reaches the browser. Without the key it answers 501 so the
-  page can fall back to its built-in explanations.
+  Runs on Vercel as a serverless function. Keys live in environment variables and never reach
+  the browser. GEMINI_API_KEY (free tier from Google AI Studio) is used first; ANTHROPIC_API_KEY
+  is the alternative. With neither set it answers 501 so the page falls back to its built-in
+  explanations.
 */
 interface Req { method?: string; body?: unknown; headers: Record<string, string | string[] | undefined> }
 interface Res { status: (n: number) => Res; json: (b: unknown) => void }
@@ -29,8 +30,9 @@ No markdown, no code blocks, no greetings. Do not repeat the whole program.`
 
 export default async function handler(req: Req, res: Res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' })
-  const key = process.env.ANTHROPIC_API_KEY
-  if (!key) return res.status(501).json({ error: 'AI explanations are not set up on this deployment.' })
+  const gemini = process.env.GEMINI_API_KEY
+  const anthropic = process.env.ANTHROPIC_API_KEY
+  if (!gemini && !anthropic) return res.status(501).json({ error: 'AI explanations are not set up on this deployment.' })
 
   const ip = String(req.headers['x-forwarded-for'] ?? 'unknown').split(',')[0].trim()
   if (limited(ip)) return res.status(429).json({ error: 'Too many requests. Wait a minute and try again.' })
@@ -44,14 +46,32 @@ export default async function handler(req: Req, res: Res) {
 
   const user = `${kind} program:\n${code}\n\nCurrent step:\n${context}${question ? `\n\nStudent question: ${question}` : ''}`
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 300, system: SYSTEM, messages: [{ role: 'user', content: user }] }),
-    })
-    if (!r.ok) return res.status(502).json({ error: 'The AI service did not answer. Try again.' })
-    const data = (await r.json()) as { content?: { type: string; text?: string }[] }
-    const text = (data.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('').trim()
+    let text = ''
+    if (gemini) {
+      const model = process.env.GEMINI_MODEL ?? 'gemini-2.5-flash'
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': gemini },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM }] },
+          contents: [{ role: 'user', parts: [{ text: user }] }],
+          generationConfig: { maxOutputTokens: 400, thinkingConfig: { thinkingBudget: 0 } },
+        }),
+      })
+      if (!r.ok) return res.status(502).json({ error: 'The AI service did not answer. Try again.' })
+      const data = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
+      text = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('').trim()
+    } else {
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': anthropic!, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 300, system: SYSTEM, messages: [{ role: 'user', content: user }] }),
+      })
+      if (!r.ok) return res.status(502).json({ error: 'The AI service did not answer. Try again.' })
+      const data = (await r.json()) as { content?: { type: string; text?: string }[] }
+      text = (data.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('').trim()
+    }
+    if (!text) return res.status(502).json({ error: 'The AI service returned nothing. Try again.' })
     return res.status(200).json({ text })
   } catch {
     return res.status(502).json({ error: 'Could not reach the AI service.' })
