@@ -86,6 +86,8 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
+**Tests.** `npm test` runs 87 tests. The main ones run every read-only SQL example and interview answer through the step-by-step engine, and check that the last step is exactly what SQLite itself returns. `python -m unittest discover tests` checks the Python tracer. Both run on every push.
+
 Use `npm run build` to type-check and build, and press **Ctrl+B** in the app to collapse the sidebar. To enable Lens, set `LLM_API_KEY` (any OpenAI-compatible provider, Groq by default), `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` on Vercel. Without a key everything else still works.
 
 ## Security
