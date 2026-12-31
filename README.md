@@ -117,4 +117,4 @@ Built by **Ganath Avinash G R** and **Mithra H** for the iQOO Hackathon, Decembe
 
 The commits in this repository are mine ([Ganath Avinash](https://github.com/Ganath-Avinash)): the Python and SQL engines, the step player, the lessons, the Lens AI endpoint and the interface. I built them with [Claude Code](https://www.anthropic.com/claude-code), which wrote much of the code and is named as author or co-author on the commits it helped with.
 
-&copy; 2026 PrepLens. All rights reserved.
+&copy; 2026 PrepLens. Released under the [MIT licence](LICENSE).
