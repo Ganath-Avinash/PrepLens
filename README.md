@@ -10,6 +10,8 @@ A browser-based study tool that visualises DSA and DBMS step by step, so student
 
 [![Live demo](https://img.shields.io/badge/Live%20demo-prototype--preplens.vercel.app-ffd43b?style=for-the-badge&labelColor=152238)](https://prototype-preplens.vercel.app/)
 
+[![CI](https://github.com/Ganath-Avinash/PrepLens/actions/workflows/ci.yml/badge.svg)](https://github.com/Ganath-Avinash/PrepLens/actions/workflows/ci.yml)
+
 </div>
 
 > [!IMPORTANT]
@@ -110,5 +112,9 @@ A complete, working learning tool and a strong portfolio piece. Real revenue wou
 ## Team
 
 Built by **Ganath Avinash G R** and **Mithra H** for the iQOO Hackathon, December 2026.
+
+### My role and how I used AI
+
+The commits in this repository are mine ([Ganath Avinash](https://github.com/Ganath-Avinash)): the Python and SQL engines, the step player, the lessons, the Lens AI endpoint and the interface. I built them with [Claude Code](https://www.anthropic.com/claude-code), which wrote much of the code and is named as author or co-author on the commits it helped with.
 
 &copy; 2026 PrepLens. All rights reserved.
